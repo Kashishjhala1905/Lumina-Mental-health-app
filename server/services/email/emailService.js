@@ -73,7 +73,10 @@ async function sendEmail({ to, type, data, idempotencyKey, userId, isTest = fals
 
     if (!provider.isConfigured()) {
         const rec = await EmailDelivery.create({ ...base, status: 'skipped', skipReason: 'not_configured' });
-        return { status: 'skipped', deliveryId: String(rec._id), errorCode: 'not_configured', message: provider.configIssues().join('; ') };
+        const issues = provider.configIssues().join('; ');
+        // Never silent: the person still sees a neutral "if an account exists…" message, so say it here.
+        console.warn(`📧 Email ${type} → ${base.toMasked}: NOT sent – email is not configured (${issues})`);
+        return { status: 'skipped', deliveryId: String(rec._id), errorCode: 'not_configured', message: issues };
     }
 
     // Idempotency: reuse / short-circuit an existing record for the same logical email
@@ -128,8 +131,9 @@ async function sendEmail({ to, type, data, idempotencyKey, userId, isTest = fals
             record.lastErrorMessage = String(err.message || 'Error').slice(0, 300);
             record.retryable = !!err.retryable;
             record.uncertain = !!err.uncertain;
-            // Resend retries reuse the Idempotency-Key, so even uncertain errors are safe to retry there.
-            const safeToRetry = err.retryable && (!err.uncertain || provider.name === 'resend');
+            // Providers that de-duplicate by idempotency key (Resend, Gmail relay) can safely retry even
+            // "uncertain" errors: a repeated request never sends a second email.
+            const safeToRetry = err.retryable && (!err.uncertain || provider.idempotent);
             if (!safeToRetry || attempt === maxAttempts()) break;
             await new Promise((r) => setTimeout(r, backoffMs(attempt)));
         }

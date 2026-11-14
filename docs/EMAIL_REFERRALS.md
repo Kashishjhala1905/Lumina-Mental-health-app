@@ -6,10 +6,13 @@ All email goes through `server/services/email/emailService.js`.
 
 | Provider (`EMAIL_PROVIDER`) | Use | Notes |
 |---|---|---|
+| `gmail-relay` | Production on Render's free plan, and localhost | Sends from your own Gmail through a Google Apps Script over HTTPS (Render's free plan blocks SMTP). Free, about 100 emails/day. Needs `GMAIL_RELAY_URL` and `GMAIL_RELAY_SECRET`. Setup: [GMAIL_RELAY.md](GMAIL_RELAY.md). |
 | `resend` (recommended) | Production | HTTPS API with `Idempotency-Key`, so retries can never send twice. Needs `RESEND_API_KEY` and `EMAIL_FROM` on a domain verified in Resend. |
 | `smtp` | Production alternative | Any SMTP server (Gmail app password, Brevo, SendGrid SMTP…). Needs `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`. |
 | `outbox` | Local development only | Writes emails to `server/.dev-outbox/` (git-ignored) and **never sends**. Disabled when `NODE_ENV=production`. |
-| `none` (default) | — | Emails are skipped and recorded as `skipped / not_configured`. |
+| `none` (default) | — | Emails are skipped, recorded as `skipped / not_configured`, and logged as `NOT sent – email is not configured`. |
+
+Without `EMAIL_PROVIDER`, the provider is inferred in this order: `RESEND_API_KEY` → `GMAIL_RELAY_URL` → `EMAIL_HOST`/`SMTP_HOST`. Under `NODE_ENV=test` the relay is used only when selected explicitly.
 
 Credentials live only in `server/.env`, never in `client/.env`.
 
@@ -111,4 +114,6 @@ Also included: counselor dashboard counts (open referrals, follow-ups due), a re
 3. Optional, for confirmed delivery: add a Resend webhook to `https://<api-host>/api/email/webhooks/resend` (email.delivered / bounced / complained) and set `RESEND_WEBHOOK_SECRET`.
 4. Restart the server, then run `npm run email:test -- your@inbox` or use Admin → *Email & Reminders* → *Send test email*, and confirm the message arrived.
 
-SMTP instead: set `EMAIL_PROVIDER=smtp` and the `SMTP_*` variables (Gmail needs 2-step verification plus an app password; port 587 with `SMTP_REQUIRE_TLS=true`, or 465 with `SMTP_SECURE=true`).
+No domain, or running on Render's free plan: use the Gmail relay instead ([GMAIL_RELAY.md](GMAIL_RELAY.md)).
+
+SMTP instead (not on Render's free plan, which blocks SMTP ports): set `EMAIL_PROVIDER=smtp` and the `SMTP_*` variables (Gmail needs 2-step verification plus an app password; port 587 with `SMTP_REQUIRE_TLS=true`, or 465 with `SMTP_SECURE=true`).

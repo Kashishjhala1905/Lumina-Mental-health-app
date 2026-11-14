@@ -1,6 +1,7 @@
 // Email providers. Each provider implements:
 //   name, isConfigured(), configIssues(), send({ from, to, subject, html, text, idempotencyKey, tags }) → { messageId }
 //   optional verify() → { ok, message }
+//   optional idempotent: true when the provider de-duplicates by idempotencyKey (retries can never send twice)
 // Errors are thrown as EmailError with { code, retryable, uncertain } so the caller can retry safely.
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +26,7 @@ const timeoutMs = () => parseInt(process.env.EMAIL_TIMEOUT_MS, 10) || 10000;
 // ---------------------------------------------------------------------------
 const resend = {
     name: 'resend',
+    idempotent: true,
     isConfigured: () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM),
     configIssues: () => [
         !process.env.RESEND_API_KEY && 'RESEND_API_KEY is not set',
@@ -117,9 +119,11 @@ function classifySmtpError(err) {
     if (response && response >= 500) return new EmailError('rejected', `SMTP server rejected the message (${response})`, { status: response });
     if (response && [421, 450, 451, 452].includes(response)) return new EmailError('temporary_failure', `SMTP temporary failure (${response})`, { status: response, retryable: !afterData, uncertain: afterData });
     if (['ETIMEDOUT', 'ESOCKET', 'ECONNECTION', 'ECONNRESET'].includes(code) || err.command === 'CONN') {
+        // Render sets RENDER=true. Its free instances block outbound SMTP (ports 25/465/587) entirely.
+        const hint = process.env.RENDER ? ' – Render free instances block SMTP ports; use the Gmail relay (GMAIL_RELAY_URL, see docs/GMAIL_RELAY.md)' : '';
         return afterData
             ? new EmailError('timeout', 'Connection lost after the message was submitted – delivery uncertain', { uncertain: true })
-            : new EmailError('network', `Could not reach the SMTP server (${code || 'connection error'})`, { retryable: true });
+            : new EmailError('network', `Could not reach the SMTP server (${code || 'connection error'})${hint}`, { retryable: true });
     }
     if (code === 'EENVELOPE') return new EmailError('invalid_recipient', 'The recipient address was rejected');
     return new EmailError('unknown', err.message || 'Unknown SMTP error', { uncertain: true });
@@ -164,6 +168,102 @@ const smtp = {
 };
 
 // ---------------------------------------------------------------------------
+// Gmail relay – a Google Apps Script web app (server/scripts/gmail-relay.gs) deployed from the sending
+// Gmail account. Mail goes out through Gmail itself, but the server talks to it over HTTPS (port 443),
+// so it works where SMTP ports are blocked (e.g. Render's free plan). The script checks a shared secret
+// and de-duplicates by idempotency key, so retries never send twice. Setup: docs/GMAIL_RELAY.md
+// ---------------------------------------------------------------------------
+const RELAY_MIN_SECRET = 32;
+const relayConfig = () => ({
+    url: (process.env.GMAIL_RELAY_URL || '').trim(),
+    secret: (process.env.GMAIL_RELAY_SECRET || '').trim(),
+});
+const relayTimeoutMs = () => parseInt(process.env.EMAIL_TIMEOUT_MS, 10) || 20000; // Apps Script can take a few seconds to start
+const maskAddress = (email = '') => { const [l, d] = String(email).split('@'); return d ? `${l.slice(0, 1)}***@${d}` : 'the relay account'; };
+/** Display name from EMAIL_FROM ("Lumina <x@gmail.com>" → "Lumina"). Gmail always sends from the account's own address. */
+const displayName = (from) => (/^\s*"?([^"<]+?)"?\s*</.exec(from || '')?.[1] || 'Lumina').trim().slice(0, 60);
+
+async function relayRequest(body) {
+    const { url } = relayConfig();
+    let res;
+    try {
+        // Apps Script answers a POST with a 302 to a one-time URL that holds the JSON result; axios follows it.
+        res = await axios.post(url, body, {
+            timeout: relayTimeoutMs(),
+            maxRedirects: 5,
+            headers: { 'Content-Type': 'application/json' },
+            responseType: 'text',
+            transformResponse: [(d) => d],
+            validateStatus: () => true,
+        });
+    } catch (err) {
+        if (['ECONNABORTED', 'ETIMEDOUT'].includes(err.code)) throw new EmailError('timeout', 'Gmail relay request timed out', { retryable: true, uncertain: true });
+        if (['ENOTFOUND', 'ECONNREFUSED', 'ECONNRESET', 'EAI_AGAIN', 'EHOSTUNREACH'].includes(err.code)) throw new EmailError('network', `Could not reach the Gmail relay (${err.code})`, { retryable: true });
+        throw new EmailError('unknown', 'Gmail relay request failed', { uncertain: true });
+    }
+    if (res.status === 404) throw new EmailError('relay_misconfigured', 'Gmail relay URL not found – GMAIL_RELAY_URL must be the web app URL ending in /exec', { status: 404 });
+    if (res.status === 429) throw new EmailError('rate_limited', 'Gmail relay rate limit reached', { status: 429, retryable: true });
+    if (res.status >= 500) throw new EmailError('provider_error', `Gmail relay error (${res.status})`, { status: res.status, retryable: true });
+    let data = null;
+    try { data = JSON.parse(res.data); } catch { /* not JSON */ }
+    if (!data || typeof data !== 'object') {
+        // Typically a Google sign-in page: the web app is not deployed with "Who has access: Anyone"
+        throw new EmailError('relay_misconfigured', 'Gmail relay did not answer with JSON – deploy the Apps Script as a web app with "Execute as: Me" and "Who has access: Anyone"', { status: res.status });
+    }
+    return data;
+}
+
+const RELAY_ERRORS = {
+    unauthorized: ['auth', 'Gmail relay rejected GMAIL_RELAY_SECRET – it must equal the RELAY_SECRET script property'],
+    relay_not_configured: ['relay_misconfigured', 'Gmail relay is missing its RELAY_SECRET script property (Apps Script → Project Settings → Script Properties)'],
+    quota_exceeded: ['rate_limited', 'Gmail daily sending limit reached – sending resumes within 24 hours'],
+    invalid_recipient: ['invalid_recipient', 'The recipient address was rejected'],
+    invalid_request: ['invalid_request', 'Gmail relay rejected the message'],
+    busy: ['temporary_failure', 'Gmail relay was busy', { retryable: true }],
+    send_failed: ['provider_error', 'Gmail could not send the message', { retryable: true }],
+};
+function relayError(data) {
+    const [code, message, opts] = RELAY_ERRORS[data.error] || ['unknown', 'Gmail relay returned an unexpected answer', { uncertain: true }];
+    const detail = ['send_failed', 'invalid_request'].includes(data.error) && data.message ? `: ${String(data.message).slice(0, 200)}` : '';
+    return new EmailError(code, message + detail, opts || {});
+}
+
+const gmailRelay = {
+    name: 'gmail-relay',
+    supportsInlineImages: true,
+    idempotent: true,
+    configIssues: () => {
+        const { url, secret } = relayConfig();
+        return [
+            !url && 'GMAIL_RELAY_URL is not set (the Apps Script web app URL ending in /exec)',
+            url && !/^https:\/\//.test(url) && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(url) && 'GMAIL_RELAY_URL must start with https://',
+            !secret && 'GMAIL_RELAY_SECRET is not set',
+            secret && secret.length < RELAY_MIN_SECRET && `GMAIL_RELAY_SECRET must be at least ${RELAY_MIN_SECRET} characters`,
+        ].filter(Boolean);
+    },
+    isConfigured: () => gmailRelay.configIssues().length === 0,
+    async send({ from, to, subject, html, text, idempotencyKey, attachments }) {
+        const inlineImages = (attachments || [])
+            .filter((a) => a.cid && a.path && fs.existsSync(a.path))
+            .map((a) => ({ cid: a.cid, filename: a.filename || a.cid, contentType: 'image/png', base64: fs.readFileSync(a.path).toString('base64') }));
+        const data = await relayRequest({
+            secret: relayConfig().secret, action: 'send', to, subject, html, text, fromName: displayName(from), idempotencyKey, inlineImages,
+        });
+        if (!data.ok) throw relayError(data);
+        return { messageId: `gmail-relay:${data.id}` };
+    },
+    async verify() {
+        try {
+            const data = await relayRequest({ secret: relayConfig().secret, action: 'ping' });
+            if (!data.ok) { const e = relayError(data); return { ok: false, message: e.message, code: e.code }; }
+            return { ok: true, message: `Gmail relay reachable – sending as ${maskAddress(data.account)}, ${data.remainingQuota} emails left today.` };
+        } catch (err) {
+            return { ok: false, message: err.message, code: err.code };
+        }
+    },
+};
+
+// ---------------------------------------------------------------------------
 // Outbox – DEVELOPMENT ONLY. Writes emails to server/.dev-outbox instead of sending them.
 // Status is "captured" (never "accepted"/"delivered"). Disabled when NODE_ENV=production.
 // ---------------------------------------------------------------------------
@@ -195,20 +295,26 @@ const outbox = {
 const none = {
     name: 'none',
     isConfigured: () => false,
-    configIssues: () => ['No email provider configured. Set EMAIL_PROVIDER=resend (RESEND_API_KEY) or EMAIL_PROVIDER=smtp (SMTP_*), plus EMAIL_FROM.'],
+    configIssues: () => ['No email provider configured. Set GMAIL_RELAY_URL + GMAIL_RELAY_SECRET (Gmail relay, see docs/GMAIL_RELAY.md), RESEND_API_KEY, or EMAIL_HOST/EMAIL_USER/EMAIL_PASSWORD (SMTP), plus EMAIL_FROM.'],
     async send() { throw new EmailError('not_configured', 'No email provider configured'); },
     async verify() { return { ok: false, message: this.configIssues()[0] }; },
 };
 
-const PROVIDERS = { resend, smtp, outbox, none };
+const PROVIDERS = { resend, 'gmail-relay': gmailRelay, smtp, outbox, none };
 
-/** Selected provider: EMAIL_PROVIDER, otherwise inferred from the credentials present. */
+/**
+ * Selected provider: EMAIL_PROVIDER, otherwise inferred from the credentials present.
+ * The Gmail relay wins over SMTP, so leftover SMTP settings on a host that blocks SMTP do not matter.
+ * In automated tests (NODE_ENV=test) the relay is only used when selected explicitly, so a developer's
+ * real relay in server/.env can never send test emails.
+ */
 function getProvider() {
     const explicit = (process.env.EMAIL_PROVIDER || '').trim().toLowerCase();
     if (explicit && PROVIDERS[explicit]) return PROVIDERS[explicit];
     if (process.env.RESEND_API_KEY) return resend;
+    if (relayConfig().url && process.env.NODE_ENV !== 'test') return gmailRelay;
     if (smtpConfig().host) return smtp;
     return none;
 }
 
-module.exports = { EmailError, getProvider, PROVIDERS, classifySmtpError, smtpConfig, OUTBOX_DIR };
+module.exports = { EmailError, getProvider, PROVIDERS, classifySmtpError, smtpConfig, OUTBOX_DIR, relayError, displayName };

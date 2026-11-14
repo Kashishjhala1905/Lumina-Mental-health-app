@@ -83,7 +83,7 @@ Statuses: New → Under Review → Contact Initiated → Resolved (re-opening al
 
 ## 5. Privacy & security
 
-- **Auth**: JWT in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); 12 h session or 7 days with "remember me"; `tokenVersion` revokes all sessions on password change / "sign out everywhere" / role change. Bearer tokens are also accepted for API clients.
+- **Auth**: JWT in an `HttpOnly` cookie (`Secure; SameSite=None` in production, because the frontend and API are on different sites; `SameSite=Lax` in development); 12 h session or 7 days with "remember me"; `tokenVersion` revokes all sessions on password change / "sign out everywhere" / role change. Bearer tokens are also accepted for API clients.
 - **CSRF**: cookie-authenticated write requests must come from an allow-listed Origin (`CLIENT_URL`) or the API host.
 - **Roles**: `user` (legacy `student` accepted), `counselor` (admin-approved), `admin`. Enforced on every API route; counselor case access additionally requires assignment (`CASE_ACCESS_DENIED` is audited). Admins see only pseudonymous case references and aggregates.
 - **Encryption at rest** (`DATA_ENCRYPTION_KEY`, AES-256-GCM): check-in comments, AI evidence/summary, alert review notes, case notes, support-plan private notes.

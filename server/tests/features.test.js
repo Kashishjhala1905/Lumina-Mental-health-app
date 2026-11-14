@@ -17,7 +17,7 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const DB_NAME = `lumina_test_${Date.now()}_features`;
 const MONGO_URI = `${process.env.TEST_MONGO_URL || 'mongodb://localhost:27017'}/${DB_NAME}`;
 const PASSWORD = 'Str0ngPassw0rd';
-const FEEDBACK_INBOX = 'kashishjhala05@gmail.com'; // captured by the local sink only
+const FEEDBACK_INBOX = 'feedback-inbox@lumina-test.example.org'; // fake address, captured by the local sink only
 const CLIENT_PUBLIC = path.join(__dirname, '..', '..', 'client', 'public');
 
 let server;
@@ -464,7 +464,8 @@ test('F9. counsellor directory: admin-managed, demo labelled, legacy rating hidd
     assert.equal(demo.verified, false);
     assert.equal(demo.rating, null, 'invented legacy rating is never shown');
     assert.equal(demo.availability.status, 'demo');
-    assert.ok(!all.text.includes('4.8'));
+    // The number 4.8 itself, not digits inside a timestamp such as "…:14.812Z"
+    assert.ok(!/(?<![\d.])4\.8(?!\d)/.test(all.text), 'invented 4.8 rating never appears');
     const v = all.data.data.find((c) => c._id === ids.verified);
     assert.equal(v.availability.status, 'verified');
     assert.equal(all.data.data.find((c) => c._id === ids.online).availability.status, 'unverified', 'availability unverified unless confirmed');

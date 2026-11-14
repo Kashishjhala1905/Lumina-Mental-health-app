@@ -12,23 +12,32 @@ const cors = require('cors');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const { Server } = require('socket.io');
-const connectDB = require('./config/db');
+const { connectDB, isConnected, waitForConnection } = require('./config/db');
+const { reportStartupConfig } = require('./config/startupCheck');
 const { getJwtSecret } = require('./utils/authTokens');
 const { sanitizeRequest, verifyOrigin, apiLimiter, getAllowedOrigins } = require('./middleware/security');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 // Fail fast on a missing JWT secret in production; warn in development.
 getJwtSecret();
+if (process.env.NODE_ENV !== 'test') reportStartupConfig();
 
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
 const allowedOrigins = getAllowedOrigins();
+const reportedOrigins = new Set();
 const corsOptions = {
     origin(origin, callback) {
         // Allow same-origin / non-browser requests (no Origin header) and allow-listed origins.
         if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+        // A blocked origin means the browser cannot read any response (sign-in shows "Cannot reach the
+        // Lumina server"). Say so once per origin, so a missing CLIENT_URL entry is obvious in the logs.
+        if (reportedOrigins.size < 50 && !reportedOrigins.has(origin)) {
+            reportedOrigins.add(origin);
+            console.warn(`⚠️  CORS: blocked browser requests from ${origin.slice(0, 200)}. If this is the Lumina website, add it to CLIENT_URL (comma separated).`);
+        }
         return callback(null, false);
     },
     credentials: true,
@@ -55,6 +64,25 @@ app.use('/api', (req, res, next) => {
     next();
 });
 
+// Health check: 503 while the database is unavailable, so the host can see (and restart) a broken instance.
+app.get('/api/health', (req, res) => {
+    const connected = isConnected();
+    res.status(connected ? 200 : 503).json({ success: connected, status: connected ? 'ok' : 'degraded', db: connected ? 'connected' : 'disconnected' });
+});
+
+// Every other API route needs the database. Right after a cold start the connection may still be opening,
+// so wait briefly; if it is still unavailable, say so clearly instead of a slow, generic error.
+const DB_WAIT_MS = parseInt(process.env.DB_WAIT_MS, 10) || 10000;
+app.use('/api', async (req, res, next) => {
+    if (isConnected() || await waitForConnection(DB_WAIT_MS)) return next();
+    res.set('Retry-After', '30');
+    return res.status(503).json({
+        success: false,
+        code: 'DB_UNAVAILABLE',
+        message: 'Lumina is temporarily unavailable. Your account and data are safe – please try again in a minute.',
+    });
+});
+
 // Routes
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/appointment', require('./routes/appointmentRoutes'));
@@ -73,13 +101,9 @@ app.use('/api/notifications', require('./routes/notificationRoutes'));
 app.use('/api/internal', require('./routes/internalRoutes'));
 app.use('/api/email/webhooks', require('./routes/emailWebhookRoutes'));
 
-// Health / root routes
+// Root route
 app.get('/', (req, res) => {
     res.send('API is running...');
-});
-app.get('/api/health', (req, res) => {
-    const mongoose = require('mongoose');
-    res.json({ success: true, status: 'ok', db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
 });
 
 app.use('/api', notFound);

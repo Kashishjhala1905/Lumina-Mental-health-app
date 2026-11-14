@@ -41,10 +41,38 @@ function verifyToken(token) {
     return jwt.verify(token, getJwtSecret());
 }
 
-function cookieOptions(rememberMe = false) {
+/**
+ * SameSite mode for the session cookie. COOKIE_SAMESITE wins when set.
+ *
+ * Production defaults to `None` (always with Secure): the frontend (vercel.app) and the API (onrender.com)
+ * are different sites, and browsers never store or send a Lax/Strict cookie on cross-site fetch/XHR, so
+ * the user would look signed out right after a successful sign-in. This is decided from configuration
+ * only, never from request headers, so every response (sign-in, sign-out, clearing a stale session) sets
+ * the cookie with identical attributes. CSRF protection comes from the Origin allow-list (verifyOrigin).
+ *
+ * Outside production the cookie is `Lax`, except for HTTPS requests from an allow-listed frontend on a
+ * different host, which get `None` for the same reason.
+ */
+function resolveSameSite(req) {
+    const configured = (process.env.COOKIE_SAMESITE || '').trim().toLowerCase();
+    if (['lax', 'strict', 'none'].includes(configured)) return configured;
+    if (process.env.NODE_ENV === 'production') return 'none';
+    const origin = req?.get?.('origin');
+    if (!origin || !req.secure) return 'lax';
+    try {
+        const { protocol, host } = new URL(origin);
+        // Lazy require: security.js imports this module
+        const { getAllowedOrigins } = require('../middleware/security');
+        if (host !== req.get('host') && getAllowedOrigins().includes(`${protocol}//${host}`)) return 'none';
+    } catch {
+        // malformed Origin header – keep the strict default
+    }
+    return 'lax';
+}
+
+function cookieOptions(rememberMe = false, req) {
     const isProd = process.env.NODE_ENV === 'production';
-    // COOKIE_SAMESITE=none is required only when the frontend and API are on different sites.
-    const sameSite = (process.env.COOKIE_SAMESITE || 'lax').toLowerCase();
+    const sameSite = resolveSameSite(req);
     const secure = sameSite === 'none' ? true : (process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : isProd);
     const options = {
         httpOnly: true,
@@ -57,11 +85,11 @@ function cookieOptions(rememberMe = false) {
 }
 
 function setAuthCookie(res, token, rememberMe = false) {
-    res.cookie(COOKIE_NAME, token, cookieOptions(rememberMe));
+    res.cookie(COOKIE_NAME, token, cookieOptions(rememberMe, res.req));
 }
 
 function clearAuthCookie(res) {
-    const { maxAge, ...options } = cookieOptions(false);
+    const { maxAge, ...options } = cookieOptions(false, res.req);
     res.clearCookie(COOKIE_NAME, options);
 }
 
@@ -72,4 +100,5 @@ module.exports = {
     verifyToken,
     setAuthCookie,
     clearAuthCookie,
+    cookieOptions,
 };

@@ -6,6 +6,7 @@ const { normalizeRole } = require('../utils/roles');
 const { auditLog } = require('../services/auditService');
 
 const BCRYPT_ROUNDS = 12;
+const MAX_LOGIN_PASSWORD_LENGTH = 1024;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESERVED_USERNAMES = new Set([
     'admin', 'administrator', 'root', 'system', 'lumina', 'support', 'help', 'counselor',
@@ -160,7 +161,9 @@ const loginUser = async (req, res) => {
     if (!identifier || !password) {
         return res.status(400).json({ success: false, message: 'Please enter your username or email and your password' });
     }
-    if (identifier.length > 254 || password.length > 128) {
+    // The 128-character limit applies to NEW passwords only. Accounts created by the original code had no
+    // limit, so a longer existing password must still be checked (bcrypt's cost does not grow with length).
+    if (identifier.length > 254 || password.length > MAX_LOGIN_PASSWORD_LENGTH) {
         return res.status(401).json({ success: false, message: 'Invalid username/email or password' });
     }
 
@@ -168,17 +171,26 @@ const loginUser = async (req, res) => {
     // Email lookups are case/whitespace-insensitive: accounts created by the original registration
     // code kept the address exactly as typed (e.g. "Name@Example.com"), so an exact match on the
     // lowercased input could never find them and a correct password was reported as invalid.
-    const candidates = method === 'email'
+    let candidates = method === 'email'
         ? await User.findByEmailCandidates(identifier)
         : [await User.findOne({ username: identifier })].filter(Boolean);
+    // The original registration form did not validate emails, so an old account's "email" may contain no "@".
+    if (!candidates.length && method === 'username') candidates = await User.findByEmailCandidates(identifier);
 
     let user = null;
     for (const candidate of candidates) {
-        if (await bcrypt.compare(password, candidate.password)) { user = candidate; break; }
+        if (typeof candidate.password === 'string' && await bcrypt.compare(password, candidate.password)) { user = candidate; break; }
     }
     if (!candidates.length) await bcrypt.compare(password, DUMMY_HASH); // keep timing similar for unknown accounts
 
     if (!user) {
+        // Diagnostics for "my correct password was rejected": was the account found at all in THIS database?
+        // Neither the identifier nor the password is logged.
+        const reason = candidates.length ? 'wrong_password' : 'no_matching_account';
+        console.warn(`Sign-in rejected (${reason}, by ${method})${candidates.length ? '' : ` – no such account in database "${User.db.name}"`}`);
+        if (candidates.length) {
+            await auditLog({ action: 'USER_LOGIN_FAILED', targetUserId: candidates[0]._id, entityType: 'User', entityId: candidates[0]._id, metadata: { reason, method } });
+        }
         return res.status(401).json({ success: false, message: 'Invalid username/email or password' });
     }
 

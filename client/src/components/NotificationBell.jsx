@@ -61,7 +61,7 @@ export default function NotificationBell({ placement = "rail" }) {
         <div className="relative" ref={ref}>
             <button
                 onClick={() => { setOpen(!open); if (!open) load() }}
-                className="relative grid h-11 w-11 place-items-center rounded-2xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className={cn("relative grid h-11 w-11 place-items-center rounded-2xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground", placement === "rail" && "rail-avatar")}
                 aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}
                 aria-expanded={open}
             >

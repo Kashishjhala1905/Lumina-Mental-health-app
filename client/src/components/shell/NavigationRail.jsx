@@ -34,7 +34,7 @@ function RailItem({ item, active, expanded, onClick }) {
             aria-current={active ? "page" : undefined}
             aria-label={expanded ? undefined : item.label}
             className={cn(
-                "group relative flex h-11 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold outline-none transition-[background-color,color,box-shadow] duration-200 [@media(max-height:820px)]:h-10",
+                "rail-row group relative flex h-11 shrink-0 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold outline-none transition-[background-color,color,box-shadow] duration-200",
                 active
                     ? "bg-gradient-primary text-primary-foreground shadow-soft"
                     : urgent
@@ -66,7 +66,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
             <nav
                 aria-label="Main navigation"
                 style={{ width }}
-                className="fixed bottom-4 left-4 top-4 z-[60] hidden flex-col rounded-[1.75rem] border border-border bg-card/95 p-2.5 shadow-lift backdrop-blur-xl transition-[width] duration-300 ease-out md:flex"
+                className="lumina-rail fixed bottom-4 left-4 top-4 z-[60] hidden flex-col rounded-[1.75rem] border border-border bg-card/95 p-2.5 shadow-lift backdrop-blur-xl transition-[width] duration-300 ease-out md:flex"
             >
                 {/* Expand / collapse labels */}
                 <button
@@ -74,7 +74,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                     onClick={onToggleExpanded}
                     aria-pressed={expanded}
                     aria-label={expanded ? "Collapse navigation labels" : "Expand navigation labels"}
-                    className="group relative mb-2 flex h-10 items-center gap-3 rounded-2xl px-[0.8rem] text-faint transition-colors hover:bg-accent hover:text-foreground"
+                    className="rail-row group relative mb-1 flex h-10 shrink-0 items-center gap-3 rounded-2xl px-[0.8rem] text-faint transition-colors hover:bg-accent hover:text-foreground"
                 >
                     {expanded ? <PanelLeftClose className="h-5 w-5 shrink-0" aria-hidden="true" /> : <PanelLeftOpen className="h-5 w-5 shrink-0" aria-hidden="true" />}
                     <span className={cn("text-xs font-bold uppercase tracking-[0.16em]", expanded ? "" : "sr-only")}>Menu</span>
@@ -82,7 +82,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                 </button>
 
                 {/* Primary destinations */}
-                <ul className="flex flex-col gap-1 [@media(max-height:820px)]:gap-0.5">
+                <ul className="rail-list rail-gap flex flex-col gap-1">
                     {items.map((item) => (
                         <li key={item.key}>
                             <RailItem item={item} expanded={expanded} active={isActive(item, location)} onClick={closeLauncher} />
@@ -90,10 +90,10 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                     ))}
                 </ul>
 
-                <div className="my-2 h-px bg-border" role="separator" />
+                <div className="rail-sep my-2 h-px shrink-0 bg-border" role="separator" />
 
                 {/* Feature launcher + emergency */}
-                <div className="flex flex-col gap-1">
+                <div className="rail-gap flex shrink-0 flex-col gap-1">
                     <button
                         ref={launcherBtn}
                         type="button"
@@ -102,7 +102,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                         aria-haspopup="dialog"
                         aria-label={expanded ? undefined : "All features"}
                         className={cn(
-                            "group relative flex h-11 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold transition-colors [@media(max-height:820px)]:h-10",
+                            "rail-row group relative flex h-11 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold transition-colors",
                             launcherOpen ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground"
                         )}
                     >
@@ -114,7 +114,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                 </div>
 
                 {/* Account area, visually separated at the bottom */}
-                <div className="mt-auto flex flex-col gap-2 border-t border-border pt-3">
+                <div className="rail-gap mt-auto flex shrink-0 flex-col gap-1 border-t border-border pt-2">
                     {user ? (
                         <>
                             <div className={cn("flex", expanded ? "justify-start" : "justify-center")}><NotificationBell placement="rail" /></div>
@@ -122,17 +122,18 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                         </>
                     ) : (
                         <>
+                            {/* Existing members: Log in comes first */}
+                            <Link to="/login" aria-label={expanded ? undefined : "Log in"}
+                                className="rail-row group relative flex h-11 items-center gap-3 rounded-2xl bg-gradient-primary px-[0.8rem] text-sm font-bold text-primary-foreground shadow-soft">
+                                <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
+                                <span className={expanded ? "" : "sr-only"}>Log in</span>
+                                <Tip show={!expanded}>Log in</Tip>
+                            </Link>
                             <Link to="/register" aria-label={expanded ? undefined : "Sign up"}
-                                className="group relative flex h-11 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
+                                className="rail-row group relative flex h-11 items-center gap-3 rounded-2xl px-[0.8rem] text-sm font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground">
                                 <UserPlus className="h-5 w-5 shrink-0" aria-hidden="true" />
                                 <span className={expanded ? "" : "sr-only"}>Sign up</span>
                                 <Tip show={!expanded}>Sign up</Tip>
-                            </Link>
-                            <Link to="/login" aria-label={expanded ? undefined : "Sign in"}
-                                className="group relative flex h-11 items-center gap-3 rounded-2xl bg-gradient-primary px-[0.8rem] text-sm font-bold text-primary-foreground shadow-soft">
-                                <LogIn className="h-5 w-5 shrink-0" aria-hidden="true" />
-                                <span className={expanded ? "" : "sr-only"}>Sign in</span>
-                                <Tip show={!expanded}>Sign in</Tip>
                             </Link>
                         </>
                     )}

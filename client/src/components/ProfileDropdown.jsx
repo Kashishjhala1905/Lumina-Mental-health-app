@@ -50,7 +50,7 @@ export function AccountMenuItems({ onNavigate, itemClassName }) {
             <div className="my-1 h-px bg-border" role="separator" />
             <button type="button" onClick={handleLogout} disabled={signingOut} className={cn(itemClass, 'text-destructive hover:bg-destructive/10')}>
                 <LogOut className="h-4 w-4" aria-hidden="true" />
-                {signingOut ? 'Signing out...' : 'Sign out'}
+                {signingOut ? 'Logging out...' : 'Log out'}
             </button>
         </>
     );
@@ -121,7 +121,7 @@ export default function ProfileDropdown({ align = 'rail', expanded = false }) {
                 aria-expanded={isOpen}
                 aria-controls={isOpen ? menuId : undefined}
             >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-primary font-display text-lg font-semibold text-primary-foreground shadow-soft ring-2 ring-card transition-transform group-hover:scale-105">
+                <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-primary font-display text-lg font-semibold text-primary-foreground shadow-soft ring-2 ring-card transition-transform group-hover:scale-105', align === 'rail' && 'rail-avatar')}>
                     {user?.name ? initialOf(user) : <User className="h-5 w-5" />}
                 </span>
                 {expanded && (

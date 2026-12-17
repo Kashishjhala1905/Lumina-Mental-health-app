@@ -47,7 +47,7 @@ export function DistressExplanationCard({ assessment, title = "Latest monitoring
     const factors = (assessment.factors || []).filter((f) => f.points > 0 || f.key === "crisisLanguage")
     const ai = assessment.ai || {}
     return (
-        <Card className={cn("p-6 bg-card/50 backdrop-blur border-border", className)}>
+        <Card className={cn("p-6 bg-card border-border", className)}>
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-4">
                 <div>
                     <h3 className="font-semibold text-foreground text-lg">{title}</h3>
@@ -114,7 +114,7 @@ export function DistressExplanationCard({ assessment, title = "Latest monitoring
 /** Urgent support resources – static, always available (independent of AI or the server). */
 export function UrgentSupportCard({ prominent = false, className }) {
     return (
-        <Card className={cn("p-6 border-border", prominent ? "bg-destructive/10 border-destructive/40" : "bg-card/50 backdrop-blur", className)} role="region" aria-label="Urgent support helplines">
+        <Card className={cn("p-6 border-border", prominent ? "bg-destructive/10 border-destructive/40" : "bg-card", className)} role="region" aria-label="Urgent support helplines">
             <div className="flex items-start gap-3 mb-4">
                 <div className={cn("p-2.5 rounded-full shrink-0", prominent ? "bg-destructive/20 text-destructive" : "bg-primary/10 text-primary")}>
                     {prominent ? <ShieldAlert className="w-5 h-5" aria-hidden="true" /> : <Phone className="w-5 h-5" aria-hidden="true" />}
@@ -167,7 +167,7 @@ export function VSNav({ active }) {
                     aria-current={active === i.key ? "page" : undefined}
                     className={cn(
                         "px-4 py-2 rounded-lg text-sm font-medium border transition-all",
-                        active === i.key ? "bg-gradient-primary text-white border-transparent" : "border-border hover:border-primary/50"
+                        active === i.key ? "bg-gradient-primary text-primary-foreground border-transparent" : "border-border hover:border-primary/50"
                     )}
                 >
                     {i.label}

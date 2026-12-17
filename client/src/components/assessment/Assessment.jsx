@@ -35,16 +35,17 @@ function Change({ value }) {
 export function AssessmentResult({ result, comparison, saved, onRetake }) {
     const { user } = useAuth()
     return (
-        <Card className="p-8 text-center bg-card/50 backdrop-blur border-border shadow-xl">
-            <div className="w-20 h-20 mx-auto bg-gradient-primary rounded-full flex items-center justify-center mb-6 animate-float">
-                <CheckCircle2 className="w-10 h-10 text-white" />
+        <Card className="relative overflow-hidden p-6 text-center sm:p-10">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48" style={{ background: "radial-gradient(60% 100% at 50% 0%, rgb(var(--glow) / 0.22), transparent)" }} />
+            <div className="relative w-20 h-20 mx-auto bg-gradient-primary rounded-full flex items-center justify-center mb-6 shadow-lift">
+                <CheckCircle2 className="w-10 h-10 text-primary-foreground" aria-hidden="true" />
             </div>
-            <h2 className="text-3xl font-bold text-foreground mb-2">Assessment {onRetake ? "Complete" : "Result"}</h2>
+            <h2 className="relative text-3xl md:text-4xl font-semibold text-foreground mb-2">Assessment {onRetake ? "Complete" : "Result"}</h2>
             <p className="text-muted-foreground mb-8">{result.completedAt ? `Completed ${fmtDate(result.completedAt)}` : "Here's your wellness summary"}</p>
 
-            <div className="bg-muted/50 rounded-2xl p-8 mb-6 border border-border">
-                <p className="text-sm text-muted-foreground mb-2 uppercase tracking-wider font-semibold">Overall Status</p>
-                <p className="text-5xl font-bold gradient-text mb-2">{result.result}</p>
+            <div className="bg-background-alt rounded-[1.75rem] p-6 sm:p-8 mb-6 border border-border">
+                <p className="eyebrow justify-center mb-3">Overall Status</p>
+                <p className="font-display text-4xl sm:text-5xl font-semibold gradient-text mb-3 pb-1">{result.result}</p>
                 <p className="text-lg font-semibold text-foreground mb-4">Wellbeing score: {result.score}/100</p>
                 {comparison && (
                     <p className="text-sm mb-4">
@@ -52,16 +53,16 @@ export function AssessmentResult({ result, comparison, saved, onRetake }) {
                     </p>
                 )}
                 <ul className="mx-auto max-w-xl space-y-2 text-left text-sm text-muted-foreground">
-                    {(result.recommendations || []).map((r) => <li key={r} className="flex gap-2"><span className="text-primary">•</span>{r}</li>)}
+                    {(result.recommendations || []).map((r) => <li key={r} className="flex gap-3 rounded-2xl bg-card px-4 py-3 border border-border/70"><span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-honey" aria-hidden="true" /><span className="text-foreground">{r}</span></li>)}
                 </ul>
             </div>
 
             {result.answers?.length > 0 && (
                 <details className="mb-6 text-left">
-                    <summary className="cursor-pointer text-sm font-medium text-primary">Your answers</summary>
+                    <summary className="cursor-pointer text-sm font-bold text-primary">Your answers</summary>
                     <ul className="mt-3 grid gap-2 sm:grid-cols-2">
                         {result.answers.map((a) => (
-                            <li key={a.questionId} className="rounded-lg border border-border p-3 text-sm">
+                            <li key={a.questionId} className="rounded-2xl border border-border bg-background-alt p-3.5 text-sm">
                                 <p className="text-muted-foreground">{a.question}</p>
                                 <p className="font-semibold text-foreground">{a.value} / 5</p>
                             </li>
@@ -155,22 +156,27 @@ export default function AssessmentComponent() {
     }
 
     return (
-        <Card className="p-8 bg-card/50 backdrop-blur border-border shadow-xl">
+        <Card className="p-6 sm:p-10">
             {!user && <Notice type="info" className="mb-6">You can take the assessment as a guest. <Link to="/login" className="underline">Sign in</Link> to save your results and track changes over time.</Notice>}
             {error && <Notice type="error" className="mb-6">{error}</Notice>}
             <div className="mb-8">
                 <div className="flex justify-between items-center mb-3">
-                    <span className="text-sm font-medium text-muted-foreground">Question {current + 1} of {questions.length}</span>
+                    <span className="eyebrow">Question {current + 1} of {questions.length}</span>
                     <span className="text-sm font-bold text-primary">{Math.round(progress)}%</span>
                 </div>
-                <Progress value={progress} className="h-3" />
+                <Progress value={progress} className="h-2.5" aria-label="Assessment progress" />
+                <div className="mt-3 flex gap-1.5" aria-hidden="true">
+                    {questions.map((q, i) => (
+                        <span key={q.id} className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${i < current ? "bg-primary/70" : i === current ? "bg-honey" : "bg-card-alt"}`} />
+                    ))}
+                </div>
             </div>
 
-            <div className="min-h-[120px] mb-8">
-                <h3 className="text-2xl md:text-3xl font-bold text-foreground leading-tight">{question.text}</h3>
+            <div key={question.id} className="min-h-[120px] mb-8 animate-fade-up">
+                <h3 className="text-2xl md:text-[2.1rem] font-semibold text-foreground leading-tight">{question.text}</h3>
             </div>
 
-            <div className="grid grid-cols-5 gap-3" role="group" aria-label="Your answer">
+            <div className="grid grid-cols-5 gap-2 sm:gap-3" role="group" aria-label="Your answer">
                 {[1, 2, 3, 4, 5].map((score) => (
                     <Button
                         key={score}
@@ -178,7 +184,7 @@ export default function AssessmentComponent() {
                         disabled={submitting}
                         variant="outline"
                         aria-pressed={answers[question.id] === score}
-                        className={`h-16 text-xl font-bold hover:bg-gradient-primary hover:text-white hover:border-transparent transition-all duration-300 ${answers[question.id] === score ? "border-primary" : ""}`}
+                        className={`h-16 sm:h-20 rounded-2xl font-display text-2xl font-semibold hover:-translate-y-0.5 hover:bg-gradient-primary hover:text-primary-foreground hover:border-transparent hover:shadow-lift ${answers[question.id] === score ? "border-primary bg-primary/10" : ""}`}
                     >
                         {score}
                     </Button>

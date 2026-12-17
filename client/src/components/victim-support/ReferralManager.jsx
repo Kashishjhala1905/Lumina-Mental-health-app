@@ -57,7 +57,7 @@ function CreateReferralForm({ caseRef, directory, categories, supportPlans, onCr
     }
 
     return (
-        <Card className="p-5 bg-card/50 backdrop-blur border-primary/30">
+        <Card className="p-5 bg-card border-primary/30">
             <h3 className="font-semibold mb-3 flex items-center gap-2"><Plus className="w-4 h-4 text-primary" /> New referral</h3>
             <form onSubmit={submit} className="grid sm:grid-cols-2 gap-3">
                 <Field id="rf-category" label="Category" required>
@@ -151,7 +151,7 @@ export function ReferralCard({ referral, onUpdated, showCase = false }) {
     }
 
     return (
-        <Card className="p-4 bg-card/50 backdrop-blur border-border">
+        <Card className="p-4 bg-card border-border">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="font-semibold flex flex-wrap items-center gap-2">
@@ -253,7 +253,7 @@ export default function ReferralManager({ caseRef, referrals, categories, suppor
             </Notice>
             {error && <Notice type="error">{error}</Notice>}
             {referrals.length === 0
-                ? <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={Send} title="No referrals for this case yet" /></Card>
+                ? <Card className="bg-card border-border"><EmptyState icon={Send} title="No referrals for this case yet" /></Card>
                 : referrals.map((r) => <ReferralCard key={r._id + r.updatedAt} referral={r} onUpdated={onChanged} />)}
             {canCreate && <CreateReferralForm caseRef={caseRef} directory={directory} categories={categories} supportPlans={supportPlans} onCreated={onChanged} />}
         </div>

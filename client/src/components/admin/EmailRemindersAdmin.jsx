@@ -42,7 +42,7 @@ export default function EmailRemindersAdmin() {
 
     return (
         <div className="space-y-6">
-            <Card className="p-6 bg-card/50 backdrop-blur border-border">
+            <Card className="p-6 bg-card border-border">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div>
                         <h2 className="text-xl font-bold text-foreground flex items-center gap-2"><Mail className="w-5 h-5 text-primary" /> Email provider</h2>
@@ -76,7 +76,7 @@ export default function EmailRemindersAdmin() {
                 <p className="text-xs text-muted-foreground mt-3">{note}</p>
             </Card>
 
-            <Card className="p-6 bg-card/50 backdrop-blur border-border">
+            <Card className="p-6 bg-card border-border">
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
                     <div>
                         <h2 className="text-xl font-bold text-foreground flex items-center gap-2"><BellRing className="w-5 h-5 text-primary" /> Check-in reminders</h2>
@@ -95,7 +95,7 @@ export default function EmailRemindersAdmin() {
                 </div>
             </Card>
 
-            <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+            <Card className="border-border bg-card overflow-hidden">
                 <div className="p-6 border-b border-border">
                     <h2 className="text-xl font-bold text-foreground">Recent email deliveries</h2>
                     <p className="text-xs text-muted-foreground">Recipients are masked. Last 30 days: {Object.entries(last30Days.totals).map(([k, v]) => `${k} ${v}`).join(" · ") || "none"}</p>
@@ -126,7 +126,7 @@ export default function EmailRemindersAdmin() {
             </Card>
 
             {integrations && (
-                <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+                <Card className="border-border bg-card overflow-hidden">
                     <div className="p-6 border-b border-border">
                         <h2 className="text-xl font-bold text-foreground flex items-center gap-2"><Link2Off className="w-5 h-5 text-primary" /> External services & integrations</h2>
                         <p className="text-sm text-muted-foreground">{integrations.summary}</p>

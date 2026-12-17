@@ -1,4 +1,5 @@
-import { Card } from '@/components/ui/card'
+import Reveal from '@/components/ui/Reveal'
+import SectionHeader from '@/components/ui/SectionHeader'
 import { Star } from 'lucide-react'
 
 export default function Testimonials() {
@@ -42,39 +43,37 @@ export default function Testimonials() {
     ]
 
     return (
-        <section className="px-4 sm:px-6 lg:px-8 py-20 relative overflow-hidden">
-            {/* Background decoration */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
+        <section aria-labelledby="stories-title" className="px-4 py-16 sm:px-6 md:py-20 lg:px-8">
+            <div className="mx-auto max-w-6xl rounded-[2.5rem] border border-border/70 bg-card-alt/50 px-5 py-12 md:px-10 md:py-16">
+                <SectionHeader
+                    eyebrow="Community"
+                    title={<span id="stories-title">Stories from <span className="gradient-text">Our Community</span></span>}
+                    subtitle="See how Lumina is helping students"
+                />
 
-            <div className="max-w-7xl mx-auto relative z-10">
-                <div className="text-center mb-16">
-                    <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4">
-                        Stories from <span className="gradient-text">Our Community</span>
-                    </h2>
-                    <p className="text-lg text-muted-foreground">See how Lumina is helping students</p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
                     {testimonials.map((testimonial, index) => (
-                        <Card key={index} className="p-6 border-border bg-card/50 backdrop-blur-sm hover:border-primary/50 transition-colors">
-                            <div className="flex gap-1 mb-4">
-                                {Array(testimonial.rating)
-                                    .fill(null)
-                                    .map((_, i) => (
-                                        <Star key={i} className="w-4 h-4 fill-primary text-primary" />
-                                    ))}
-                            </div>
-                            <p className="text-foreground mb-6 italic leading-relaxed">"{testimonial.content}"</p>
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold text-sm">
-                                    {testimonial.name.charAt(0)}
+                        <Reveal key={testimonial.name} index={index}>
+                            <figure className="surface surface-hover flex h-full flex-col p-6">
+                                <div className="mb-4 flex gap-1" aria-label={`${testimonial.rating} out of 5`}>
+                                    {Array(testimonial.rating)
+                                        .fill(null)
+                                        .map((_, i) => (
+                                            <Star key={i} className="h-4 w-4 fill-honey text-honey" aria-hidden="true" />
+                                        ))}
                                 </div>
-                                <div>
-                                    <p className="font-semibold text-foreground">{testimonial.name}</p>
-                                    <p className="text-xs text-muted-foreground">{testimonial.role}</p>
-                                </div>
-                            </div>
-                        </Card>
+                                <blockquote className="mb-6 flex-1 font-display text-lg leading-relaxed text-foreground">"{testimonial.content}"</blockquote>
+                                <figcaption className="flex items-center gap-3">
+                                    <span className="grid h-10 w-10 place-items-center rounded-full bg-gradient-primary font-display text-sm font-semibold text-primary-foreground" aria-hidden="true">
+                                        {testimonial.name.charAt(0)}
+                                    </span>
+                                    <span>
+                                        <span className="block font-bold text-foreground">{testimonial.name}</span>
+                                        <span className="block text-xs text-muted-foreground">{testimonial.role}</span>
+                                    </span>
+                                </figcaption>
+                            </figure>
+                        </Reveal>
                     ))}
                 </div>
             </div>

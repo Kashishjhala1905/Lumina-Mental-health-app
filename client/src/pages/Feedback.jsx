@@ -103,7 +103,7 @@ export default function Feedback() {
     const selectClass = 'h-10 w-full rounded-md border border-primary/20 bg-background px-3 text-sm'
     return (
         <PageShell title="Share Your" highlight="Feedback" subtitle="Tell us what is working and what we can improve. Your feedback is stored securely and shared with the Lumina team without your name or email." maxWidth="max-w-3xl">
-            <Card className="p-6 md:p-8 bg-card/50 backdrop-blur border-border shadow-lg">
+            <Card className="p-6 md:p-8 bg-card border-border shadow-lg">
                 {error ? <Notice type="error">{error}</Notice> : !options ? <LoadingState label="Loading..." /> : (
                     <form onSubmit={submit} className="space-y-6" noValidate>
                         {result && <Notice type={result.type}>{result.text}</Notice>}
@@ -153,7 +153,7 @@ export default function Feedback() {
                             <span className="block text-right text-xs text-muted-foreground">{form.comments.length}/{COMMENTS_MAX}</span>
                         </label>
                         <p className="text-xs text-muted-foreground">Please don't include personal details. For urgent help call 112 or Tele-MANAS 14416.</p>
-                        <Button type="submit" disabled={busy} className="w-full bg-gradient-primary text-white hover:opacity-90 h-11">{busy ? 'Sending...' : 'Submit feedback'}</Button>
+                        <Button type="submit" disabled={busy} className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90 h-11">{busy ? 'Sending...' : 'Submit feedback'}</Button>
                     </form>
                 )}
             </Card>
@@ -161,11 +161,11 @@ export default function Feedback() {
             <section className="mt-8">
                 <h2 className="text-lg font-semibold text-foreground mb-3">Your recent feedback</h2>
                 {mine.loading ? <LoadingState /> : mine.items.length === 0 ? (
-                    <Card className="bg-card/50"><EmptyState icon={MessageSquareHeart} title="No feedback yet">Feedback you send will appear here.</EmptyState></Card>
+                    <Card className="bg-card"><EmptyState icon={MessageSquareHeart} title="No feedback yet">Feedback you send will appear here.</EmptyState></Card>
                 ) : (
                     <div className="space-y-3">
                         {mine.items.map((f) => (
-                            <Card key={f._id} className="p-4 bg-card/50 border-border text-sm">
+                            <Card key={f._id} className="p-4 bg-card border-border text-sm">
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                     <span className="text-amber-500" aria-label={`${f.rating} out of 5 stars`}>{'★'.repeat(f.rating)}<span className="text-muted-foreground/40">{'★'.repeat(5 - f.rating)}</span></span>
                                     <span className="text-xs text-muted-foreground">{new Date(f.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span>

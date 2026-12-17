@@ -82,7 +82,7 @@ function AlertPanel({ alert, statuses, onChanged }) {
     }
 
     return (
-        <Card className="p-5 bg-card/50 backdrop-blur border-border">
+        <Card className="p-5 bg-card border-border">
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 mb-3">
                 <div>
                     <h3 className="font-semibold flex flex-wrap items-center gap-2">
@@ -167,7 +167,7 @@ function NotesPanel({ caseRef, notes, onChanged }) {
 
     return (
         <div className="grid lg:grid-cols-[1fr_1.4fr] gap-6">
-            <Card className="p-5 bg-card/50 backdrop-blur border-border h-fit">
+            <Card className="p-5 bg-card border-border h-fit">
                 <h3 className="font-semibold mb-3 flex items-center gap-2"><Lock className="w-4 h-4 text-primary" /> Record a note or follow-up</h3>
                 <form onSubmit={submit} className="space-y-3">
                     <Field id="note-type" label="Type">
@@ -190,8 +190,8 @@ function NotesPanel({ caseRef, notes, onChanged }) {
                 </form>
             </Card>
             <div className="space-y-3">
-                {notes.length === 0 ? <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={ClipboardList} title="No notes or follow-ups yet" /></Card> : notes.map((n) => (
-                    <Card key={n._id} className="p-4 bg-card/50 backdrop-blur border-border">
+                {notes.length === 0 ? <Card className="bg-card border-border"><EmptyState icon={ClipboardList} title="No notes or follow-ups yet" /></Card> : notes.map((n) => (
+                    <Card key={n._id} className="p-4 bg-card border-border">
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                                 <p className="text-xs text-muted-foreground mb-1">
@@ -248,7 +248,7 @@ export default function CounselorCase() {
     return (
         <PageShell title="Case" highlight={c.caseRef} subtitle="Confidential – access to this case is logged." actions={back}>
             <div className={state.loading ? 'opacity-70 transition-opacity' : 'transition-opacity'}>
-                <Card className="p-5 mb-6 bg-card/50 backdrop-blur border-border">
+                <Card className="p-5 mb-6 bg-card border-border">
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                         <div className="space-y-1">
                             <p className="font-semibold text-lg">{c.user?.name || 'Deleted user'} {c.isSynthetic && <Badge tone="blue" className="ml-1">Synthetic demo case</Badge>}</p>
@@ -279,7 +279,7 @@ export default function CounselorCase() {
                     </TabsList>
 
                     <TabsContent value="overview" className="space-y-6">
-                        {latest ? <DistressExplanationCard assessment={latest} audience="counselor" /> : <Card className="bg-card/50 backdrop-blur border-border"><EmptyState title="No check-ins yet" /></Card>}
+                        {latest ? <DistressExplanationCard assessment={latest} audience="counselor" /> : <Card className="bg-card border-border"><EmptyState title="No check-ins yet" /></Card>}
                         {trends.length > 0 && (
                             <>
                                 <ChartCard title="Monitoring score over time" subtitle="0-100 with category bands" table={<DataTable columns={[{ key: 'date', label: 'Date', render: (r) => new Date(r.date).toLocaleString() }, { key: 'score', label: 'Score' }, { key: 'category', label: 'Category' }]} rows={trends} />}>
@@ -298,13 +298,13 @@ export default function CounselorCase() {
                     </TabsContent>
 
                     <TabsContent value="alerts" className="space-y-4">
-                        {alerts.length === 0 ? <Card className="bg-card/50 backdrop-blur border-border"><EmptyState title="No alerts for this case" /></Card>
+                        {alerts.length === 0 ? <Card className="bg-card border-border"><EmptyState title="No alerts for this case" /></Card>
                             : alerts.map((a) => <AlertPanel key={a._id + a.updatedAt} alert={a} statuses={options.alertStatuses} onChanged={load} />)}
                     </TabsContent>
 
                     <TabsContent value="checkins" className="space-y-3">
-                        {checkins.length === 0 ? <Card className="bg-card/50 backdrop-blur border-border"><EmptyState title="No check-ins yet" /></Card> : checkins.map((ci) => (
-                            <details key={ci._id} className="group rounded-xl border border-border bg-card/50 backdrop-blur">
+                        {checkins.length === 0 ? <Card className="bg-card border-border"><EmptyState title="No check-ins yet" /></Card> : checkins.map((ci) => (
+                            <details key={ci._id} className="group rounded-xl border border-border bg-card">
                                 <summary className="cursor-pointer list-none p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div>
                                         <p className="font-medium text-sm">{new Date(ci.createdAt).toLocaleString()}{ci.isSynthetic && ' · Synthetic'}</p>

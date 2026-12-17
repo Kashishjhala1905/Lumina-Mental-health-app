@@ -21,6 +21,9 @@ import { ShieldAlert } from 'lucide-react'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { AudioPlayerProvider } from './context/AudioPlayerContext'
 import { MiniPlayer } from './components/audio/Player'
+import AuthBanner from './components/AuthBanner'
+import AppShell from './components/shell/AppShell'
+import LuminaMascot from './components/brand/LuminaMascot'
 import { homeFor } from './lib/roles'
 
 // Heavier dashboards (charts) are loaded on demand
@@ -38,7 +41,7 @@ function AccessDenied() {
     return (
         <PageShell maxWidth="max-w-xl">
             <div className="text-center py-16">
-                <ShieldAlert className="w-14 h-14 mx-auto text-primary mb-4" aria-hidden="true" />
+                <span className="icon-tile mx-auto mb-5 h-16 w-16 rounded-2xl"><ShieldAlert className="w-8 h-8" aria-hidden="true" /></span>
                 <h1 className="text-2xl font-bold text-foreground mb-2">Access restricted</h1>
                 <p className="text-muted-foreground mb-6">Your account does not have permission to view this page.</p>
                 <Button asChild><Link to={homeFor(user)}>Go to my dashboard</Link></Button>
@@ -69,9 +72,10 @@ function ProtectedRoute({ children, roles }) {
 function NotFound() {
     return (
         <PageShell maxWidth="max-w-xl">
-            <div className="text-center py-16">
-                <h1 className="text-5xl font-bold gradient-text mb-2">404</h1>
-                <p className="text-muted-foreground mb-6">We couldn't find that page.</p>
+            <div className="text-center py-12">
+                <LuminaMascot size="md" decorative className="mb-6" />
+                <h1 className="text-5xl font-semibold gradient-text mb-2">404</h1>
+                <p className="text-muted-foreground mb-6">We couldn't find that page, but you're still in a safe place.</p>
                 <Button asChild><Link to="/">Back to home</Link></Button>
             </div>
         </PageShell>
@@ -86,6 +90,7 @@ function App() {
     return (
         <AuthProvider>
             <AudioPlayerProvider>
+            <AppShell>
             <Routes>
                 <Route path="/" element={<Home />} />
                 <Route path="/login" element={<Login />} />
@@ -117,8 +122,11 @@ function App() {
 
                 <Route path="*" element={<NotFound />} />
             </Routes>
+            </AppShell>
             {/* Keeps meditation audio playing (and controllable) on every page */}
             <MiniPlayer />
+            {/* Lumina banner after signing in, signing up or signing out */}
+            <AuthBanner />
             </AudioPlayerProvider>
         </AuthProvider>
     )

@@ -14,16 +14,20 @@
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0b0f1a" />
   <meta name="application-name" content="Lumina" />
   <meta name="apple-mobile-web-app-title" content="Lumina" />
 
-  <!-- Poppins Font from Google Fonts -->
+  <!-- Lumina typography: Fraunces (display headings) + Nunito (interface & body) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@100;200;300;400;500;600;700;800;900&display=swap"
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
+
+  <!-- Apply the saved theme before first paint (no flash of the wrong theme). Cream is the default. -->
+  <script>
+    try { if (localStorage.getItem("theme") !== "light") document.documentElement.classList.add("dark"); } catch (e) {}
+  </script>
 
   <title>Lumina - Mental Health & Wellbeing Platform</title>
 </head>

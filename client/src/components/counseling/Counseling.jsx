@@ -47,12 +47,12 @@ function Photo({ c, size = "h-16 w-16" }) {
     const usable = c.profilePhoto && !/placeholder/i.test(c.profilePhoto) && !broken
     return usable
         ? <img src={c.profilePhoto} alt="" onError={() => setBroken(true)} className={`${size} shrink-0 rounded-full object-cover bg-primary/10`} />
-        : <div className={`${size} grid shrink-0 place-items-center rounded-full bg-gradient-primary text-lg font-bold text-white`} aria-hidden="true">{initials(c.name)}</div>
+        : <div className={`${size} grid shrink-0 place-items-center rounded-full bg-gradient-primary text-lg font-bold text-primary-foreground`} aria-hidden="true">{initials(c.name)}</div>
 }
 
 function CounsellorCard({ c, onView, onBook }) {
     return (
-        <Card className="p-6 border-border bg-card/50 backdrop-blur hover:border-primary/50 transition-all duration-300 flex flex-col">
+        <Card className="p-6 border-border bg-card hover:border-primary/50 transition-all duration-300 flex flex-col">
             <div className="flex items-start gap-4">
                 <Photo c={c} />
                 <div className="min-w-0 flex-1 space-y-1.5">
@@ -75,7 +75,7 @@ function CounsellorCard({ c, onView, onBook }) {
             </div>
             <div className="mt-auto flex gap-2 pt-4">
                 <Button size="sm" variant="outline" onClick={() => onView(c)}>View profile</Button>
-                <Button size="sm" onClick={() => onBook(c)} className="bg-gradient-primary text-white hover:opacity-90" disabled={!c.weeklySlots.length}>{c.weeklySlots.length ? "Book session" : "No slots listed"}</Button>
+                <Button size="sm" onClick={() => onBook(c)} className="bg-gradient-primary text-primary-foreground hover:opacity-90" disabled={!c.weeklySlots.length}>{c.weeklySlots.length ? "Book session" : "No slots listed"}</Button>
             </div>
         </Card>
     )
@@ -128,7 +128,7 @@ function ProfileDetails({ c, onBook }) {
                 ) : <p className="text-muted-foreground">No weekly slots listed.</p>}
                 <div className="mt-2"><AvailabilityLine c={c} /></div>
             </div>
-            {c.weeklySlots.length > 0 && <Button onClick={() => onBook(c)} className="bg-gradient-primary text-white hover:opacity-90">Book a session</Button>}
+            {c.weeklySlots.length > 0 && <Button onClick={() => onBook(c)} className="bg-gradient-primary text-primary-foreground hover:opacity-90">Book a session</Button>}
         </div>
     )
 }
@@ -187,7 +187,7 @@ function BookingForm({ c, onBooked }) {
                 <span className="font-medium">What would you like to discuss? (optional)</span>
                 <Textarea value={concern} onChange={(e) => setConcern(e.target.value)} maxLength={1000} placeholder="Share what's on your mind..." className="min-h-[100px]" />
             </label>
-            <Button type="submit" disabled={busy || !date || !slot} className="w-full bg-gradient-primary text-white hover:opacity-90">{busy ? "Booking..." : "Request this session"}</Button>
+            <Button type="submit" disabled={busy || !date || !slot} className="w-full bg-gradient-primary text-primary-foreground hover:opacity-90">{busy ? "Booking..." : "Request this session"}</Button>
         </form>
     )
 }
@@ -247,12 +247,12 @@ export default function CounselingComponent() {
     return (
         <Tabs defaultValue="discover" className="w-full">
             <TabsList className="grid w-full grid-cols-2 h-12 bg-muted/50 p-1 rounded-xl mb-8">
-                <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-white">Find a Counsellor</TabsTrigger>
-                <TabsTrigger value="dashboard" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-white">My Sessions</TabsTrigger>
+                <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground">Find a Counsellor</TabsTrigger>
+                <TabsTrigger value="dashboard" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground">My Sessions</TabsTrigger>
             </TabsList>
 
             <TabsContent value="discover" className="space-y-5">
-                <Card className="p-5 bg-card/50 backdrop-blur border-border space-y-4">
+                <Card className="p-5 bg-card border-border space-y-4">
                     <form onSubmit={submitCity} className="flex flex-col gap-3 sm:flex-row" role="search">
                         <label htmlFor="city-search" className="sr-only">City</label>
                         <div className="relative flex-1">
@@ -260,7 +260,7 @@ export default function CounselingComponent() {
                             <Input id="city-search" list="city-options" value={cityInput} onChange={(e) => setCityInput(e.target.value)} placeholder="Search by city, e.g. Indore" className="h-11 pl-10 border-primary/20 bg-background/50" maxLength={60} />
                             <datalist id="city-options">{(meta?.cities || []).map((c) => <option key={c} value={c} />)}</datalist>
                         </div>
-                        <Button type="submit" className="h-11 bg-gradient-primary text-white hover:opacity-90"><Search className="mr-2 h-4 w-4" /> Search</Button>
+                        <Button type="submit" className="h-11 bg-gradient-primary text-primary-foreground hover:opacity-90"><Search className="mr-2 h-4 w-4" /> Search</Button>
                         <Button type="button" variant="outline" className="h-11" onClick={clearAll}><X className="mr-2 h-4 w-4" /> Clear</Button>
                     </form>
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -306,7 +306,7 @@ export default function CounselingComponent() {
                 {loading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">{[1, 2, 3, 4].map((i) => <div key={i} className="h-64 animate-pulse rounded-lg bg-muted/60" />)}</div>
                 ) : !error && result.data.length === 0 ? (
-                    <Card className="bg-card/50"><EmptyState icon={Users} title={filters.city ? `No counsellors found in “${filters.city}”` : "No counsellors match these filters"} action={<Button variant="outline" onClick={clearAll}>Clear search and filters</Button>}>
+                    <Card className="bg-card"><EmptyState icon={Users} title={filters.city ? `No counsellors found in “${filters.city}”` : "No counsellors match these filters"} action={<Button variant="outline" onClick={clearAll}>Clear search and filters</Button>}>
                         Try a nearby city, remove a filter, or choose online sessions.{meta?.cities?.length ? ` Cities with listed counsellors: ${meta.cities.join(", ")}.` : ""}
                     </EmptyState></Card>
                 ) : (
@@ -327,7 +327,7 @@ export default function CounselingComponent() {
             <TabsContent value="dashboard" className="space-y-4">
                 {!user && <Card className="p-6 text-center text-muted-foreground"><Link to="/login" className="text-primary underline">Sign in</Link> to view your sessions.</Card>}
                 {user && ["upcoming", "completed", "cancelled"].map((group) => (
-                    <Card key={group} className="p-5 bg-card/50 border-border">
+                    <Card key={group} className="p-5 bg-card border-border">
                         <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold capitalize"><CheckCircle2 className="h-5 w-5 text-primary" /> {group} sessions</h3>
                         {grouped[group].length === 0 ? <p className="text-sm text-muted-foreground">No {group} sessions yet.</p> : (
                             <div className="space-y-3">

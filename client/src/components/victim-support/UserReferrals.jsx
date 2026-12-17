@@ -22,7 +22,7 @@ export default function UserReferrals({ referrals, onChanged }) {
     }
 
     return (
-        <Card className="p-6 bg-card/50 backdrop-blur border-border">
+        <Card className="p-6 bg-card border-border">
             <h3 className="font-semibold text-lg text-foreground flex items-center gap-2"><Send className="w-5 h-5 text-primary" /> Referrals to support services</h3>
             <p className="text-xs text-muted-foreground mb-4 flex items-center gap-1">
                 <Link2Off className="w-3.5 h-3.5" aria-hidden="true" />

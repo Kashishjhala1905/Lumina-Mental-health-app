@@ -68,7 +68,7 @@ export default function EmergencyComponent() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {hotlines.map((hotline, i) => (
-                        <Card key={i} className="p-6 border-border bg-card/50 backdrop-blur hover:border-primary/50 transition-colors group">
+                        <Card key={i} className="p-6 border-border bg-card hover:border-primary/50 transition-colors group">
                             <h3 className="font-semibold text-foreground mb-2 group-hover:text-primary transition-colors">{hotline.name}</h3>
                             <div className="flex items-center justify-between mt-4">
                                 <p className="text-sm font-medium text-foreground">
@@ -94,7 +94,7 @@ export default function EmergencyComponent() {
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {techniques.map((technique, i) => (
-                        <Card key={i} className="p-6 border-border bg-card/50 backdrop-blur hover:border-primary/50 transition-colors">
+                        <Card key={i} className="p-6 border-border bg-card hover:border-primary/50 transition-colors">
                             <h3 className="font-semibold text-foreground text-lg mb-4 pb-2 border-b border-border">{technique.title}</h3>
                             <ol className="space-y-3">
                                 {technique.steps.map((step, idx) => (

@@ -1,91 +1,53 @@
 import { Link } from 'react-router-dom'
 import BrandLogo from "./BrandLogo";
 
+const linkClass = "text-muted-foreground transition-colors hover:text-primary"
+
 export default function Footer() {
     return (
-        <footer className="bg-card border-t border-border py-12">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-                    <div>
-                        <div className="flex items-center gap-2 mb-4">
+        <footer className="mt-16 px-4 pb-6 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl rounded-[2rem] border border-border bg-card-alt/60 px-6 py-10 md:px-10">
+                <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+                    <div className="col-span-2 md:col-span-1">
+                        <div className="mb-4 flex items-center gap-2.5">
                             <BrandLogo size="sm" alt="" />
-                            <span className="font-bold gradient-text">Lumina</span>
+                            <span className="font-display text-xl font-semibold text-foreground">Lumina</span>
                         </div>
                         <p className="text-sm text-muted-foreground">
                             Supporting your mental wellness journey
                         </p>
                     </div>
 
-                    <div>
-                        <h3 className="font-semibold mb-4 text-foreground">Quick Links</h3>
-                        <ul className="space-y-2 text-sm">
-                            <li>
-                                <Link to="/chatbot" className="text-muted-foreground">
-                                    AI Chat
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/resources" className="text-muted-foreground">
-                                    Resources
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/community" className="text-muted-foreground">
-                                    Community
-                                </Link>
-                            </li>
+                    <nav aria-label="Quick links">
+                        <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-foreground">Quick Links</h2>
+                        <ul className="space-y-2.5 text-sm">
+                            <li><Link to="/chatbot" className={linkClass}>AI Chat</Link></li>
+                            <li><Link to="/resources" className={linkClass}>Resources</Link></li>
+                            <li><Link to="/community" className={linkClass}>Community</Link></li>
                         </ul>
-                    </div>
+                    </nav>
 
-                    <div>
-                        <h3 className="font-semibold mb-4 text-foreground">Support</h3>
-                        <ul className="space-y-2 text-sm">
-                            <li>
-                                <Link to="/counseling" className="text-muted-foreground">
-                                    Get Counseling
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/emergency" className="text-muted-foreground">
-                                    Emergency Help
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/feedback" className="text-muted-foreground">
-                                    Share Feedback
-                                </Link>
-                            </li>
-                            <li>
-                                <a href="mailto:help@lumina.com" className="text-muted-foreground">
-                                    Contact Us
-                                </a>
-                            </li>
+                    <nav aria-label="Support">
+                        <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-foreground">Support</h2>
+                        <ul className="space-y-2.5 text-sm">
+                            <li><Link to="/counseling" className={linkClass}>Get Counseling</Link></li>
+                            <li><Link to="/emergency" className={linkClass}>Emergency Help</Link></li>
+                            <li><Link to="/feedback" className={linkClass}>Share Feedback</Link></li>
+                            <li><a href="mailto:help@lumina.com" className={linkClass}>Contact Us</a></li>
                         </ul>
-                    </div>
+                    </nav>
 
-                    <div>
-                        <h3 className="font-semibold mb-4 text-foreground">Legal</h3>
-                        <ul className="space-y-2 text-sm">
-                            <li>
-                                <Link to="#" className="text-muted-foreground">
-                                    Privacy Policy
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="#" className="text-muted-foreground">
-                                    Terms of Service
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="#" className="text-muted-foreground">
-                                    Cookie Policy
-                                </Link>
-                            </li>
+                    <nav aria-label="Legal">
+                        <h2 className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.16em] text-foreground">Legal</h2>
+                        <ul className="space-y-2.5 text-sm">
+                            <li><Link to="#" className={linkClass}>Privacy Policy</Link></li>
+                            <li><Link to="#" className={linkClass}>Terms of Service</Link></li>
+                            <li><Link to="#" className={linkClass}>Cookie Policy</Link></li>
                         </ul>
-                    </div>
+                    </nav>
                 </div>
 
-                <div className="border-t border-border pt-8 text-center text-sm text-muted-foreground">
+                <div className="mt-10 border-t border-border pt-6 text-center text-sm text-muted-foreground">
                     <p>
                         &copy; 2026 Lumina. All rights reserved. Supporting mental wellness for everyone.
                     </p>

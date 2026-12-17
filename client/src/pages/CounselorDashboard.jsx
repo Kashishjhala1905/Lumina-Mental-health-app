@@ -58,7 +58,7 @@ function Overview({ dash }) {
                 <StatTile label="Open referrals" value={s.openReferrals ?? 0} icon={Send} />
                 <StatTile label="Referral follow-ups due" value={s.referralsDue ?? 0} icon={Clock} accent={s.referralsDue > 0} />
             </div>
-            <Card className="p-5 bg-card/50 backdrop-blur border-border">
+            <Card className="p-5 bg-card border-border">
                 <h3 className="font-semibold text-foreground mb-3">Recent activity on your cases</h3>
                 {dash.recentActivity.length === 0 ? <p className="text-sm text-muted-foreground">No activity yet.</p> : (
                     <ul className="divide-y divide-border">
@@ -84,11 +84,11 @@ function Overview({ dash }) {
 }
 
 function Cases({ cases }) {
-    if (!cases.length) return <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={Briefcase} title="No cases assigned yet">Cases are assigned automatically when a user enrolls, or by an administrator.</EmptyState></Card>
+    if (!cases.length) return <Card className="bg-card border-border"><EmptyState icon={Briefcase} title="No cases assigned yet">Cases are assigned automatically when a user enrolls, or by an administrator.</EmptyState></Card>
     return (
         <div className="grid gap-3">
             {cases.map((c) => (
-                <Card key={c.caseRef} className="p-4 bg-card/50 backdrop-blur border-border hover:border-primary/50 transition-colors">
+                <Card key={c.caseRef} className="p-4 bg-card border-border hover:border-primary/50 transition-colors">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div className="min-w-0">
                             <p className="font-semibold flex flex-wrap items-center gap-2">
@@ -168,11 +168,11 @@ function Alerts({ onChanged }) {
             </div>
             {state.error && <Notice type="error">{state.error}</Notice>}
             {state.loading && !state.rows.length ? <LoadingState /> : state.rows.length === 0 ? (
-                <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={BellRing} title="No alerts match these filters" /></Card>
+                <Card className="bg-card border-border"><EmptyState icon={BellRing} title="No alerts match these filters" /></Card>
             ) : (
                 <div className={`grid gap-3 ${state.loading ? 'opacity-60' : ''}`}>
                     {state.rows.map((a) => (
-                        <Card key={a._id} className="p-4 bg-card/50 backdrop-blur border-border">
+                        <Card key={a._id} className="p-4 bg-card border-border">
                             <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <p className="font-semibold flex flex-wrap items-center gap-2">
@@ -213,11 +213,11 @@ function Plans() {
     }, [])
     if (state.loading) return <LoadingState />
     if (state.error) return <Notice type="error">{state.error}</Notice>
-    if (!state.rows.length) return <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={ClipboardList} title="No support plans yet">Open a case to create a support plan.</EmptyState></Card>
+    if (!state.rows.length) return <Card className="bg-card border-border"><EmptyState icon={ClipboardList} title="No support plans yet">Open a case to create a support plan.</EmptyState></Card>
     return (
         <div className="grid gap-3">
             {state.rows.map((p) => (
-                <Card key={p._id} className="p-4 bg-card/50 backdrop-blur border-border">
+                <Card key={p._id} className="p-4 bg-card border-border">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                         <div>
                             <p className="font-semibold">{p.title} <span className="text-sm font-normal text-muted-foreground">· {p.caseRef}</span></p>
@@ -259,7 +259,7 @@ function Referrals() {
             </label>
             {state.error && <Notice type="error">{state.error}</Notice>}
             {state.loading && !state.rows.length ? <LoadingState /> : state.rows.length === 0
-                ? <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={Send} title="No referrals match">Create referrals from a case's Referrals tab.</EmptyState></Card>
+                ? <Card className="bg-card border-border"><EmptyState icon={Send} title="No referrals match">Create referrals from a case's Referrals tab.</EmptyState></Card>
                 : <div className={`grid gap-3 ${state.loading ? 'opacity-60' : ''}`}>{state.rows.map((r) => (
                     <div key={r._id + r.updatedAt}>
                         <ReferralCard referral={r} onUpdated={load} showCase />
@@ -302,7 +302,7 @@ function Appointments() {
     }
 
     return (
-        <Card className="border-primary/20 bg-card/50 backdrop-blur">
+        <Card className="border-primary/20 bg-card">
             <CardHeader>
                 <CardTitle>Appointment Requests</CardTitle>
                 <CardDescription>Review and manage upcoming sessions</CardDescription>

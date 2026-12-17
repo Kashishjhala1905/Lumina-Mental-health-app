@@ -36,7 +36,7 @@ function SupportPrompt() {
 
 function Avatar({ author }) {
     return (
-        <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-semibold ${author.anonymous ? "bg-muted text-muted-foreground" : "bg-gradient-primary text-white"}`} aria-hidden="true">
+        <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-full font-semibold ${author.anonymous ? "bg-muted text-muted-foreground" : "bg-gradient-primary text-primary-foreground"}`} aria-hidden="true">
             {author.anonymous ? <UserRound className="h-5 w-5" /> : author.initial}
         </div>
     )
@@ -78,7 +78,7 @@ function PostComposer({ onPublished }) {
 
     if (!user) {
         return (
-            <Card className="p-6 bg-card/50 backdrop-blur border-border shadow-lg text-sm text-muted-foreground">
+            <Card className="p-6 bg-card border-border shadow-lg text-sm text-muted-foreground">
                 <h3 className="font-semibold text-foreground mb-2">Create a Post</h3>
                 <Link to="/login" className="text-primary underline">Sign in</Link> or <Link to="/register" className="text-primary underline">create an account</Link> to share a post. You can choose to post anonymously.
             </Card>
@@ -107,7 +107,7 @@ function PostComposer({ onPublished }) {
     const previewAuthor = form.identity === "anonymous" ? { name: "Anonymous User", initial: "A", anonymous: true } : { name: user.name, initial: user.name.charAt(0).toUpperCase(), anonymous: false }
 
     return (
-        <Card className="p-6 bg-card/50 backdrop-blur border-border shadow-lg space-y-4">
+        <Card className="p-6 bg-card border-border shadow-lg space-y-4">
             <h3 className="font-semibold">Create a Post</h3>
             {error && <Notice type="error">{error}</Notice>}
             {done && <Notice type="success">Post published{done.anonymous ? " anonymously" : ""}.</Notice>}
@@ -152,7 +152,7 @@ function PostComposer({ onPublished }) {
                 <Button type="button" variant="outline" onClick={() => setPreview(!preview)} disabled={!form.title.trim() && !form.content.trim()}>
                     {preview ? <><Pencil className="mr-2 h-4 w-4" /> Keep editing</> : <><Eye className="mr-2 h-4 w-4" /> Preview</>}
                 </Button>
-                <Button onClick={publish} disabled={!valid || busy} className="bg-gradient-primary hover:opacity-90 text-white">
+                <Button onClick={publish} disabled={!valid || busy} className="bg-gradient-primary hover:opacity-90 text-primary-foreground">
                     <Send className="mr-2 h-4 w-4" /> {busy ? "Publishing..." : "Publish"}
                 </Button>
             </div>
@@ -254,7 +254,7 @@ function PostCard({ post, onChange, onRemove, setMessage, showStatus }) {
 
     const status = post.status && post.status !== "published" ? post.status : null
     return (
-        <Card className="p-6 border-border bg-card/30 hover:bg-card/50 transition-colors" data-post-id={post._id}>
+        <Card className="p-6 border-border bg-card hover:border-primary/25 transition-colors" data-post-id={post._id}>
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div className="flex items-center gap-3">
                     <Avatar author={post.author} />
@@ -405,7 +405,7 @@ export default function CommunityComponent() {
                         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by category">
                             {["", ...POST_CATEGORIES].map((c) => (
                                 <button key={c || "all"} onClick={() => setCategory(c)} aria-pressed={category === c}
-                                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${category === c ? "border-transparent bg-gradient-primary text-white" : "border-border text-muted-foreground hover:border-primary/50"}`}>
+                                    className={`rounded-full border px-3 py-1 text-xs transition-colors ${category === c ? "border-transparent bg-gradient-primary text-primary-foreground" : "border-border text-muted-foreground hover:border-primary/50"}`}>
                                     {c || "All"}
                                 </button>
                             ))}

@@ -29,7 +29,7 @@ function ScaleQuestion({ q, value, onChange, error }) {
                         <input type="radio" name={q.key} value={n} checked={value === n} onChange={() => onChange(n)} className="sr-only peer" />
                         <span className={cn(
                             'flex flex-col items-center justify-center rounded-lg border px-1 py-2 text-center transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-                            value === n ? 'bg-gradient-primary text-white border-transparent' : 'border-border hover:border-primary/50'
+                            value === n ? 'bg-gradient-primary text-primary-foreground border-transparent' : 'border-border hover:border-primary/50'
                         )}>
                             <span className="text-lg font-bold leading-none">{n}</span>
                             <span className="text-[10px] sm:text-xs mt-1 leading-tight">{q.labels[n - 1]}</span>
@@ -57,7 +57,7 @@ function ChoiceQuestion({ q, value, onChange, error }) {
                         <input type="radio" name={q.key} value={o.value} checked={value === o.value} onChange={() => onChange(o.value)} className="sr-only peer" />
                         <span className={cn(
                             'block rounded-lg border px-3 py-2 text-sm transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-ring',
-                            value === o.value ? 'bg-gradient-primary text-white border-transparent' : 'border-border hover:border-primary/50'
+                            value === o.value ? 'bg-gradient-primary text-primary-foreground border-transparent' : 'border-border hover:border-primary/50'
                         )}>{o.label}</span>
                     </label>
                 ))}
@@ -147,7 +147,7 @@ export default function VictimCheckin() {
             {location.state?.justConsented && <Notice type="success" className="mb-4">Thank you – your consent has been recorded and monitoring is now active.</Notice>}
 
             <form onSubmit={submit} noValidate>
-                <Card className="p-6 bg-card/50 backdrop-blur border-border space-y-7">
+                <Card className="p-6 bg-card border-border space-y-7">
                     {SCALE_QUESTIONS.map((q) => (
                         <ScaleQuestion key={q.key} q={q} value={form[q.key]} onChange={set(q.key)} error={errors[q.key]} />
                     ))}

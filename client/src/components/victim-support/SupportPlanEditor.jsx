@@ -143,7 +143,7 @@ export function CreatePlanForm({ caseRef, options, onCreated }) {
     }
 
     return (
-        <Card className="p-5 bg-card/50 backdrop-blur border-primary/30">
+        <Card className="p-5 bg-card border-primary/30">
             <h3 className="font-semibold mb-3">Create a support plan</h3>
             <form onSubmit={submit} className="space-y-4">
                 <Field id="plan-title" label="Plan title" required>
@@ -194,7 +194,7 @@ export function SupportPlanCard({ plan, options, onUpdated }) {
     }
 
     return (
-        <Card className="p-5 bg-card/50 backdrop-blur border-border">
+        <Card className="p-5 bg-card border-border">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
                 <div>
                     <h3 className="font-semibold text-lg">{plan.title}</h3>

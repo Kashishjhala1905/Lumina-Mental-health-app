@@ -61,7 +61,7 @@ function ProfileForm({ initial, editing, onCancel, onSaved }) {
         <label className="space-y-1 text-sm"><span className="font-medium">{label}</span><Input value={f[k]} onChange={set(k)} {...props} /></label>
     )
     return (
-        <Card className="p-5 bg-card/50 border-primary/30">
+        <Card className="p-5 bg-card border-primary/30">
             <form onSubmit={submit} className="space-y-4">
                 <div className="flex items-center justify-between">
                     <h3 className="font-semibold">{editing ? `Edit ${editing.name}` : "Add a counsellor profile"}</h3>
@@ -151,7 +151,7 @@ export function CounsellorDirectoryAdmin() {
             {loading ? <LoadingState /> : rows.length === 0 ? <EmptyState icon={Users} title="No profiles match" /> : (
                 <div className="grid gap-3 lg:grid-cols-2">
                     {rows.map((c) => (
-                        <Card key={c._id} className="p-4 bg-card/50 border-border text-sm space-y-2">
+                        <Card key={c._id} className="p-4 bg-card border-border text-sm space-y-2">
                             <div className="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <p className="font-semibold text-foreground">{c.name}</p>
@@ -214,7 +214,7 @@ export function ModerationAdmin() {
             {state.loading ? <LoadingState /> : state.rows.length === 0 ? <EmptyState icon={Flag} title="Nothing to review" /> : (
                 <div className="space-y-3">
                     {state.rows.map((p) => (
-                        <Card key={p._id} className="p-4 bg-card/50 border-border text-sm space-y-2">
+                        <Card key={p._id} className="p-4 bg-card border-border text-sm space-y-2">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="font-semibold text-foreground">{p.title || "(no title)"} <span className="font-normal text-muted-foreground">· {p.author.name} · {p.category} · {when(p.createdAt)}</span></p>
                                 <span className="rounded-full bg-muted px-2 py-0.5 text-xs capitalize">{p.status}{p.flaggedForReview ? " · flagged" : ""}</span>
@@ -273,7 +273,7 @@ export function FeedbackAdmin() {
             {state.loading ? <LoadingState /> : state.rows.length === 0 ? <EmptyState icon={MessageSquareHeart} title="No feedback yet" /> : (
                 <div className="space-y-3">
                     {state.rows.map((f) => (
-                        <Card key={f._id} className="p-4 bg-card/50 border-border text-sm">
+                        <Card key={f._id} className="p-4 bg-card border-border text-sm">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p><span className="text-amber-500" aria-label={`${f.rating} out of 5`}>{"★".repeat(f.rating)}<span className="text-muted-foreground/40">{"★".repeat(5 - f.rating)}</span></span> <span className="font-medium">{f.category}</span>{f.related ? <span className="text-muted-foreground"> · {f.related.label}</span> : null}</p>
                                 <span className="text-xs text-muted-foreground">{when(f.createdAt)} · {EMAIL_LABEL[f.emailStatus] || f.emailStatus}</span>

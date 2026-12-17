@@ -15,7 +15,7 @@ export function Field({ id, label, error, hint, required, children, className })
     return (
         <div className={cn("space-y-2", className)}>
             {label && (
-                <label htmlFor={id} className="text-sm font-medium leading-none">
+                <label htmlFor={id} className="text-sm font-semibold leading-none text-foreground">
                     {label}
                     {required && <span className="text-destructive" aria-hidden="true"> *</span>}
                 </label>
@@ -31,7 +31,7 @@ export const Select = React.forwardRef(({ className, children, ...props }, ref) 
     <select
         ref={ref}
         className={cn(
-            "flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-11 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-sm text-foreground shadow-[inset_0_1px_2px_rgb(var(--shadow)/0.05)] transition-[border-color,box-shadow] ring-offset-background hover:border-primary/30 focus-visible:outline-none focus-visible:border-primary/50 focus-visible:ring-4 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50",
             className
         )}
         {...props}

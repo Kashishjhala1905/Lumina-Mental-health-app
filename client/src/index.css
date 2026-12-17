@@ -334,9 +334,9 @@ html.theme-transition *::after {
    The rail is pinned between top and bottom of the viewport, so on shorter screens its rows
    shrink step by step to keep everything (including Log in / the profile avatar) inside the box.
    Rules are in descending order so the smallest matching step wins. */
-.lumina-rail { --rail-item: 2.75rem; --rail-gap: 0.25rem; --rail-sep: 0.5rem; --rail-avatar: 2.75rem; }
-@media (max-height: 820px) { .lumina-rail { --rail-item: 2.5rem; --rail-gap: 0.125rem; } }
-@media (max-height: 740px) { .lumina-rail { --rail-item: 2.25rem; --rail-gap: 0px; --rail-sep: 0.25rem; --rail-avatar: 2.25rem; } }
+.lumina-rail { --rail-item: 2.75rem; --rail-gap: 0.25rem; --rail-sep: 0.5rem; --rail-avatar: 2.5rem; }
+@media (max-height: 820px) { .lumina-rail { --rail-item: 2.5rem; --rail-gap: 0.125rem; --rail-avatar: 2.25rem; } }
+@media (max-height: 740px) { .lumina-rail { --rail-item: 2.25rem; --rail-gap: 0px; --rail-sep: 0.25rem; --rail-avatar: 2.125rem; } }
 @media (max-height: 660px) { .lumina-rail { --rail-item: 2rem; --rail-avatar: 2rem; } }
 .lumina-rail .rail-row { height: var(--rail-item); }
 .lumina-rail .rail-gap { gap: var(--rail-gap); }

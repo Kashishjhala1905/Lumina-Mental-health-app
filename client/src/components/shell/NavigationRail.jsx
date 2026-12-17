@@ -114,7 +114,7 @@ export default function NavigationRail({ expanded, onToggleExpanded }) {
                 </div>
 
                 {/* Account area, visually separated at the bottom */}
-                <div className="rail-gap mt-auto flex shrink-0 flex-col gap-1 border-t border-border pt-2">
+                <div className="rail-gap mt-auto flex shrink-0 flex-col items-stretch gap-1 border-t border-border pb-1.5 pt-2">
                     {user ? (
                         <>
                             <div className={cn("flex", expanded ? "justify-start" : "justify-center")}><NotificationBell placement="rail" /></div>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
+import { useSearchParams } from "react-router-dom"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -12,6 +13,7 @@ import { FullPlayer } from "@/components/audio/Player"
 import ExerciseSession from "./ExerciseSession"
 import { ExerciseIcon } from "./exerciseIcons"
 import { strategies } from "./strategies"
+import { resourceTabOf } from "@/components/shell/navigation"
 
 const DIFFICULTY_STYLE = {
     Beginner: "bg-green-500/15 text-green-700 dark:text-green-300",
@@ -34,8 +36,7 @@ function CategoryChips({ categories, value, onChange, label }) {
     return (
         <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
             {["", ...categories].map((c) => (
-                <button key={c || "all"} type="button" onClick={() => onChange(c)} aria-pressed={value === c}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${value === c ? "border-transparent bg-gradient-primary text-white" : "border-border text-muted-foreground hover:border-primary/50 hover:text-foreground"}`}>
+                <button key={c || "all"} type="button" onClick={() => onChange(c)} aria-pressed={value === c} className="chip">
                     {c || "All"}
                 </button>
             ))}
@@ -76,20 +77,20 @@ function MeditationTab({ search }) {
                                 const playing = current && player.isPlaying
                                 const busy = current && player.isLoading
                                 return (
-                                    <Card key={t._id} className={`p-6 hover:shadow-lg transition-all duration-300 border-border hover:border-primary/50 bg-card/50 backdrop-blur group ${current ? "border-primary ring-1 ring-primary/40" : ""}`} data-track={t.slug}>
+                                    <Card key={t._id} className={`p-6 surface-hover group ${current ? "border-primary/40 ring-2 ring-primary/20 bg-background-alt" : ""}`} data-track={t.slug}>
                                         <div className="flex items-start justify-between gap-4">
                                             <div className="min-w-0 flex-1">
-                                                <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-primary mb-1">
+                                                <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
                                                     {t.category}
                                                     {t.isShortLoop && <span className="rounded-full bg-muted px-2 py-0.5 font-normal text-muted-foreground">Short loop</span>}
                                                     {current && <span className="rounded-full bg-primary/10 px-2 py-0.5">{playing ? "Now playing" : busy ? "Loading…" : "Paused"}</span>}
                                                 </div>
-                                                <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">{t.title}</h3>
+                                                <h3 className="font-display text-lg font-semibold text-foreground mb-1">{t.title}</h3>
                                                 <p className="text-sm text-muted-foreground mb-3">{t.description}</p>
                                                 <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full bg-primary/10 text-primary"><Clock className="w-3 h-3" />{formatClock(t.duration)}</span>
                                             </div>
                                             <Button size="icon" onClick={() => (current ? player.toggle() : player.playTrack(t, visible))}
-                                                className="rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors shrink-0"
+                                                className={`rounded-full shrink-0 h-12 w-12 transition-all ${current ? "bg-gradient-primary text-primary-foreground shadow-soft" : "bg-primary/10 text-primary hover:bg-gradient-primary hover:text-primary-foreground"}`}
                                                 aria-label={`${playing ? "Pause" : "Play"} ${t.title}`}>
                                                 {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : playing ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                                             </Button>
@@ -120,12 +121,12 @@ function ExercisesTab({ search }) {
             {visible.length === 0 ? <EmptyState icon={Dumbbell} title="No exercises match your search" /> : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {visible.map((e) => (
-                        <Card key={e._id} data-exercise={e.slug} className="p-6 hover:shadow-lg transition-all duration-300 border-border hover:border-primary/50 bg-card/50 backdrop-blur group flex flex-col">
+                        <Card key={e._id} data-exercise={e.slug} className="p-6 surface-hover group flex flex-col">
                             <div className="flex items-start gap-3">
-                                <div className="rounded-lg bg-primary/10 p-2 text-primary group-hover:bg-primary group-hover:text-white transition-colors"><ExerciseIcon name={e.icon} className="h-5 w-5" /></div>
+                                <div className="icon-tile h-11 w-11 shrink-0 transition-colors group-hover:bg-gradient-primary group-hover:text-primary-foreground"><ExerciseIcon name={e.icon} className="h-5 w-5" /></div>
                                 <div className="min-w-0 flex-1">
-                                    <p className="text-xs font-medium text-primary">{e.category}</p>
-                                    <h3 className="font-semibold text-foreground group-hover:text-primary transition-colors">{e.title}</h3>
+                                    <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{e.category}</p>
+                                    <h3 className="font-display text-lg font-semibold text-foreground">{e.title}</h3>
                                 </div>
                             </div>
                             <p className="mt-3 text-sm text-muted-foreground">{e.description}</p>
@@ -134,7 +135,7 @@ function ExercisesTab({ search }) {
                                 <span className={`rounded-full px-2 py-1 ${DIFFICULTY_STYLE[e.difficulty] || "bg-muted"}`}>{e.difficulty}</span>
                                 <span className="rounded-full bg-muted px-2 py-1 text-muted-foreground">{e.instructions.length} steps</span>
                             </div>
-                            <Button size="sm" variant="outline" onClick={() => setActive(e)} className="mt-4 w-full group-hover:bg-primary group-hover:text-white group-hover:border-primary transition-all">Start Exercise</Button>
+                            <Button size="sm" variant="outline" onClick={() => setActive(e)} className="mt-5 w-full group-hover:border-transparent group-hover:bg-gradient-primary group-hover:text-primary-foreground">Start Exercise</Button>
                         </Card>
                     ))}
                 </div>
@@ -158,12 +159,12 @@ function StrategiesTab({ search }) {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {visible.map((item) => (
-                <Card key={item.slug} className="p-6 hover:shadow-lg transition-all duration-300 border-border hover:border-primary/50 bg-card/50 backdrop-blur group">
+                <Card key={item.slug} className="p-6 surface-hover group">
                     <div className="flex items-start gap-3">
-                        <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white transition-colors"><BookOpen className="w-5 h-5" /></div>
+                        <div className="icon-tile h-11 w-11 shrink-0 transition-colors group-hover:bg-gradient-primary group-hover:text-primary-foreground"><BookOpen className="w-5 h-5" /></div>
                         <div className="min-w-0 flex-1 space-y-3">
                             <div>
-                                <h3 className="font-semibold text-foreground mb-1 group-hover:text-primary transition-colors">{item.title}</h3>
+                                <h3 className="font-display text-lg font-semibold text-foreground mb-1">{item.title}</h3>
                                 <p className="text-sm text-muted-foreground">{item.description}</p>
                             </div>
                             <Button variant="ghost" size="sm" className="-ml-2 text-primary" onClick={() => toggle(item)} aria-expanded={!!open[item.slug]}>
@@ -195,18 +196,22 @@ function StrategiesTab({ search }) {
 
 export default function ResourcesComponent() {
     const [searchTerm, setSearchTerm] = useState("")
+    // The open tab lives in the URL (?tab=meditation|exercises|strategies) so navigation can link to it
+    const [params, setParams] = useSearchParams()
+    const tab = resourceTabOf(`?${params.toString()}`)
+    const changeTab = (value) => setParams((p) => { const next = new URLSearchParams(p); next.set("tab", value); return next }, { replace: true })
     const search = searchTerm.trim().toLowerCase()
     return (
         <div className="space-y-8">
             <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input placeholder="Search resources..." aria-label="Search resources" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 h-12 border-primary/20 bg-card/50 backdrop-blur focus-visible:ring-primary/50" />
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-faint" aria-hidden="true" />
+                <Input placeholder="Search resources..." aria-label="Search resources" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-11 h-14 rounded-full text-base shadow-soft" />
             </div>
-            <Tabs defaultValue="meditation" className="w-full">
-                <TabsList className="grid w-full grid-cols-3 h-12 bg-muted/50 p-1 rounded-xl">
-                    <TabsTrigger value="meditation" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-white">Meditation</TabsTrigger>
-                    <TabsTrigger value="exercises" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-white">Exercises</TabsTrigger>
-                    <TabsTrigger value="strategies" className="rounded-lg data-[state=active]:bg-gradient-primary data-[state=active]:text-white">Strategies</TabsTrigger>
+            <Tabs value={tab} onValueChange={changeTab} className="w-full">
+                <TabsList className="grid w-full grid-cols-3 h-14 p-1.5">
+                    <TabsTrigger value="meditation" className="h-full data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground">Meditation</TabsTrigger>
+                    <TabsTrigger value="exercises" className="h-full data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground">Exercises</TabsTrigger>
+                    <TabsTrigger value="strategies" className="h-full data-[state=active]:bg-gradient-primary data-[state=active]:text-primary-foreground">Strategies</TabsTrigger>
                 </TabsList>
                 <TabsContent value="meditation" className="mt-6"><MeditationTab search={search} /></TabsContent>
                 <TabsContent value="exercises" className="mt-6"><ExercisesTab search={search} /></TabsContent>

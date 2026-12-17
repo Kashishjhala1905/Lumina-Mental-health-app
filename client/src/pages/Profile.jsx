@@ -70,7 +70,7 @@ export default function Profile() {
     return (
         <PageShell title="Profile &" highlight="Security" subtitle="Manage your account details and sign-in security." maxWidth="max-w-4xl">
             <div className="grid gap-6">
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <CardHeader>
                         <CardTitle className="text-xl flex items-center gap-2"><UserCog className="w-5 h-5 text-primary" /> Account</CardTitle>
                         <CardDescription>
@@ -101,7 +101,7 @@ export default function Profile() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <CardHeader>
                         <CardTitle className="text-xl flex items-center gap-2"><KeyRound className="w-5 h-5 text-primary" /> Change password</CardTitle>
                         <CardDescription>Changing your password signs you out on all other devices.</CardDescription>
@@ -125,7 +125,7 @@ export default function Profile() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <CardHeader>
                         <CardTitle className="text-xl flex items-center gap-2"><BellRing className="w-5 h-5 text-primary" /> Email notifications</CardTitle>
                         <CardDescription>
@@ -143,7 +143,7 @@ export default function Profile() {
                     </CardContent>
                 </Card>
 
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <CardHeader>
                         <CardTitle className="text-xl flex items-center gap-2"><LogOut className="w-5 h-5 text-primary" /> Sessions</CardTitle>
                         <CardDescription>If you signed in on a shared or lost device, sign out everywhere.</CardDescription>

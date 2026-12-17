@@ -4,7 +4,8 @@ import Footer from '@/components/Footer'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
-import { Notice } from '@/components/ui/notice'
+import { Notice, LoadingState, EmptyState } from '@/components/ui/notice'
+import LuminaMascot from '@/components/brand/LuminaMascot'
 import { Calendar, BookOpen, Clock, AlertCircle, ShieldCheck, Smile, History } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import api, { errorMessage } from '@/lib/api'
@@ -69,59 +70,64 @@ function DailyCheckin() {
 
     const time = (d) => new Date(d).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     return (
-        <Card className="border-primary/20 bg-card/50 backdrop-blur">
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-lg font-medium">Daily Check-in</CardTitle>
-                <Smile className="w-5 h-5 text-primary" />
+        <Card id="checkin" className="relative overflow-hidden">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full" style={{ background: "radial-gradient(closest-side, rgb(var(--glow) / 0.22), transparent 70%)" }} />
+            <CardHeader className="relative flex flex-row items-center justify-between pb-2">
+                <div>
+                    <p className="eyebrow mb-1">Mood Space</p>
+                    <CardTitle className="text-2xl">Daily Check-in</CardTitle>
+                </div>
+                <span className="icon-tile h-11 w-11"><Smile className="w-5 h-5" aria-hidden="true" /></span>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="relative space-y-5">
                 {state.loading ? <p className="text-sm text-muted-foreground">Loading...</p> : (
                     <form onSubmit={save} className="space-y-4">
                         <p className="text-sm text-muted-foreground">
                             {today ? <>Checked in today at {time(today.checkinAt || today.createdAt)}{today.editedAt ? ` (edited ${time(today.editedAt)})` : ''}. You can update it until midnight.</> : 'How are you feeling today?'}
                         </p>
-                        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Mood">
+                        <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label="Mood">
                             {MOODS.map((m) => (
                                 <button key={m.value} type="button" role="radio" aria-checked={form.mood === m.value} onClick={() => setForm({ ...form, mood: m.value })}
-                                    className={cn('px-3 py-2 rounded-lg border text-sm transition-all', form.mood === m.value ? 'bg-gradient-primary text-white border-transparent' : 'border-border hover:border-primary/50')}>
-                                    <span aria-hidden="true">{m.emoji}</span> {m.label}
+                                    className={cn('flex flex-col items-center gap-1.5 rounded-2xl border px-1 py-3 text-xs font-bold transition-all duration-200',
+                                        form.mood === m.value ? 'border-transparent bg-gradient-primary text-primary-foreground shadow-lift -translate-y-0.5' : 'border-border bg-background-alt text-foreground hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft')}>
+                                    <span aria-hidden="true" className={cn('text-2xl transition-transform sm:text-3xl', form.mood === m.value && 'scale-110')}>{m.emoji}</span> {m.label}
                                 </button>
                             ))}
                         </div>
                         <div className="grid gap-3 sm:grid-cols-2">
                             {SCALES.map((sc) => (
                                 <fieldset key={sc.key} className="space-y-1">
-                                    <legend className="text-xs font-medium text-foreground">{sc.label} <span className="font-normal text-muted-foreground">(optional)</span></legend>
+                                    <legend className="mb-1 text-xs font-bold text-foreground">{sc.label} <span className="font-normal text-muted-foreground">(optional)</span></legend>
                                     <div className="flex gap-1" role="radiogroup" aria-label={sc.label}>
                                         {[1, 2, 3, 4, 5].map((n) => (
                                             <button key={n} type="button" role="radio" aria-checked={form[sc.key] === n} aria-label={`${sc.label} ${n} of 5`}
                                                 onClick={() => setForm({ ...form, [sc.key]: form[sc.key] === n ? null : n })}
-                                                className={cn('h-8 w-8 rounded-md border text-xs transition-colors', form[sc.key] === n ? 'bg-gradient-primary text-white border-transparent' : 'border-border hover:border-primary/50')}>
+                                                className={cn('h-9 w-9 rounded-full border text-xs font-bold transition-colors', form[sc.key] === n ? 'bg-gradient-primary text-primary-foreground border-transparent' : 'border-border bg-card hover:border-primary/50')}>
                                                 {n}
                                             </button>
                                         ))}
                                     </div>
-                                    <p className="flex justify-between text-[10px] text-muted-foreground w-[11.5rem]"><span>{sc.low}</span><span>{sc.high}</span></p>
+                                    <p className="flex justify-between text-[11px] text-muted-foreground w-[12.25rem]"><span>{sc.low}</span><span>{sc.high}</span></p>
                                 </fieldset>
                             ))}
                         </div>
                         <Textarea rows={2} placeholder="Journal note (optional, private)" value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} maxLength={1000} aria-label="Journal note" />
                         {state.error && <Notice type="error">{state.error}</Notice>}
                         {state.msg && <Notice type="success">{state.msg}</Notice>}
-                        <Button type="submit" size="sm" disabled={!form.mood || state.saving}>{state.saving ? 'Saving...' : today ? 'Update today' : 'Save check-in'}</Button>
+                        <Button type="submit" disabled={!form.mood || state.saving}>{state.saving ? 'Saving...' : today ? 'Update today' : 'Save check-in'}</Button>
                     </form>
                 )}
                 <div>
                     <div className="mb-2 flex items-center justify-between">
-                        <p className="text-sm font-medium">Recent check-ins</p>
-                        <Link to="/history?section=checkins" className="text-xs text-primary hover:underline">Calendar & trends</Link>
+                        <p className="font-display text-lg font-semibold text-foreground">Recent check-ins</p>
+                        <Link to="/history?section=checkins" className="text-xs font-bold text-primary hover:underline">Calendar & trends</Link>
                     </div>
                     {recent.length === 0 ? <p className="text-sm text-muted-foreground">No check-ins yet.</p> : (
                         <ul className="flex flex-wrap gap-2">
                             {recent.map((e) => (
-                                <li key={e._id} className="rounded-lg border border-border px-3 py-1.5 text-xs" title={e.notes || ''}>
+                                <li key={e._id} className="rounded-2xl border border-border bg-background-alt px-3 py-2 text-xs font-bold text-foreground" title={e.notes || ''}>
                                     <span aria-hidden="true">{moodMeta(e.mood).emoji}</span> {moodMeta(e.mood).label}
-                                    <span className="block text-muted-foreground">{new Date(`${e.localDate}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })}</span>
+                                    <span className="block font-normal text-muted-foreground">{new Date(`${e.localDate}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })}</span>
                                 </li>
                             ))}
                         </ul>
@@ -164,28 +170,28 @@ export default function StudentDashboard() {
     ]
 
     return (
-        <div className="flex flex-col min-h-screen bg-background">
+        <div className="flex flex-col min-h-screen">
             <Navbar />
-            <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 py-12 max-w-7xl mx-auto w-full">
-                <div className="mb-8">
-                    <h1 className="text-3xl font-bold text-foreground">
-                        Welcome back, <span className="gradient-text">{user?.name}</span>
-                    </h1>
-                    <p className="text-muted-foreground mt-2">Here is an overview of your wellness journey.</p>
+            <main id="main-content" className="flex-1 px-4 sm:px-6 lg:px-8 pt-4 pb-12 max-w-7xl mx-auto w-full">
+                <div className="mb-8 flex items-center justify-between gap-6 rounded-[2rem] border border-border bg-gradient-warm px-6 py-6 shadow-soft sm:px-8">
+                    <div>
+                        <p className="eyebrow mb-2">Your space</p>
+                        <h1 className="text-3xl md:text-4xl font-semibold text-foreground">
+                            Welcome back, <span className="gradient-text">{user?.name}</span>
+                        </h1>
+                        <p className="text-muted-foreground mt-2">Here is an overview of your wellness journey.</p>
+                    </div>
+                    <LuminaMascot size="sm" decorative className="hidden w-24 sm:block md:w-28" />
                 </div>
                 {location.state?.notice && <Notice type="info" className="mb-6">{location.state.notice}</Notice>}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 mb-10">
+                <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-10">
                     {cards.map(({ to, title, icon, text }) => { const Icon = icon; return (
-                        <Link key={to} to={to}>
-                            <Card className="h-full hover:shadow-lg transition-all duration-300 cursor-pointer border-primary/20 bg-card/50 backdrop-blur">
-                                <CardHeader className="flex flex-row items-center justify-between pb-2">
-                                    <CardTitle className="text-lg font-medium">{title}</CardTitle>
-                                    <Icon className="w-5 h-5 text-primary" />
-                                </CardHeader>
-                                <CardContent>
-                                    <p className="text-sm text-muted-foreground">{text}</p>
-                                </CardContent>
+                        <Link key={to} to={to} className="group rounded-2xl">
+                            <Card className="h-full p-4 sm:p-5 surface-hover">
+                                <span className="icon-tile mb-3 sm:mb-4 h-10 w-10 sm:h-11 sm:w-11 transition-colors group-hover:bg-gradient-primary group-hover:text-primary-foreground"><Icon className="w-5 h-5" aria-hidden="true" /></span>
+                                <p className="font-display text-base sm:text-lg font-semibold leading-snug text-foreground">{title}</p>
+                                <p className="mt-1 text-xs sm:text-sm text-muted-foreground">{text}</p>
                             </Card>
                         </Link>
                     ) })}
@@ -195,28 +201,24 @@ export default function StudentDashboard() {
                     <DailyCheckin />
 
                     <div className="space-y-6">
-                        <h2 className="text-2xl font-bold text-foreground">My Appointments</h2>
+                        <h2 className="text-2xl font-semibold text-foreground">My Appointments</h2>
                         {error && <Notice type="error">{error}</Notice>}
                         {loading ? (
-                            <p>Loading appointments...</p>
+                            <LoadingState label="Loading appointments..." />
                         ) : appointments.length === 0 ? (
-                            <Card className="p-8 text-center text-muted-foreground bg-card/50 backdrop-blur">
-                                <AlertCircle className="w-12 h-12 mx-auto mb-4 opacity-20" />
-                                <p>No appointments booked yet.</p>
-                                <Button asChild className="mt-4" variant="outline">
-                                    <Link to="/counseling">Book Now</Link>
-                                </Button>
+                            <Card>
+                                <EmptyState icon={AlertCircle} title="No appointments booked yet." action={<Button asChild variant="outline"><Link to="/counseling">Book Now</Link></Button>} />
                             </Card>
                         ) : (
                             <div className="grid gap-4">
                                 {appointments.map((apt) => (
-                                    <Card key={apt._id} className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-card/50 backdrop-blur">
+                                    <Card key={apt._id} className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 surface-hover">
                                         <div className="flex gap-4 items-start">
-                                            <div className="p-3 rounded-full bg-primary/10">
-                                                <Calendar className="w-6 h-6 text-primary" />
-                                            </div>
+                                            <span className="icon-tile h-12 w-12 rounded-2xl">
+                                                <Calendar className="w-6 h-6" aria-hidden="true" />
+                                            </span>
                                             <div>
-                                                <h4 className="font-semibold">{apt.counselorId?.name || "Counselor"}</h4>
+                                                <h3 className="font-display text-lg font-semibold text-foreground">{apt.counselorId?.name || "Counselor"}</h3>
                                                 <p className="text-sm text-muted-foreground">{apt.counselorId?.email}</p>
                                                 <div className="flex items-center gap-2 mt-1 text-sm">
                                                     <span>{new Date(apt.date).toLocaleDateString()}</span>

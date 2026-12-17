@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import BrandLogo from '@/components/BrandLogo'
+import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/field'
@@ -49,20 +50,14 @@ export default function Login() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 relative overflow-hidden">
-            {/* Background Elements */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none -z-10">
-                <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
-                <div className="absolute bottom-20 right-10 w-72 h-72 bg-secondary/20 rounded-full blur-[100px] animate-pulse delay-1000" />
-            </div>
-
-            <Card className="w-full max-w-md border-border bg-card/80 backdrop-blur-md">
+        <AuthLayout>
+            <Card className="w-full max-w-md shadow-lift rounded-[2rem]">
                 <CardHeader className="text-center space-y-2">
                     <Link to="/" className="mx-auto flex flex-col items-center gap-1.5" aria-label="Lumina home">
                         <BrandLogo size="lg" alt="" />
-                        <span className="text-sm font-bold gradient-text">Lumina</span>
+                        <span className="font-display text-lg font-semibold text-foreground">Lumina</span>
                     </Link>
-                    <CardTitle className="text-2xl font-bold gradient-text">Welcome Back</CardTitle>
+                    <CardTitle className="text-3xl font-semibold text-foreground">Welcome Back</CardTitle>
                     <CardDescription>
                         Sign in to access your dashboard
                     </CardDescription>
@@ -107,12 +102,12 @@ export default function Login() {
                                 name="rememberMe"
                                 checked={formData.rememberMe}
                                 onChange={handleChange}
-                                className="h-4 w-4 rounded border-primary/30 text-primary focus:ring-primary"
+                                className="h-4 w-4 rounded border-input accent-[rgb(var(--primary))]"
                             />
                             Keep me signed in on this device for 7 days
                         </label>
 
-                        <Button type="submit" disabled={loading} className="w-full bg-gradient-primary text-white transition-all duration-300">
+                        <Button type="submit" disabled={loading} className="w-full" size="lg">
                             {loading ? 'Signing in...' : 'Sign In'}
                         </Button>
                     </form>
@@ -126,6 +121,6 @@ export default function Login() {
                     </div>
                 </CardFooter>
             </Card>
-        </div>
+        </AuthLayout>
     )
 }

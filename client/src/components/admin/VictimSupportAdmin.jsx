@@ -43,7 +43,7 @@ export function VictimAnalytics() {
     return (
         <div className="space-y-6">
             {/* One filter row scoping every figure below */}
-            <Card className="p-4 bg-card/50 backdrop-blur border-border">
+            <Card className="p-4 bg-card border-border">
                 <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); setApplied(filters) }}>
                     <label className="text-sm">From<Input type="date" className="mt-1 w-40" value={filters.from} max={filters.to} onChange={(e) => setFilters({ ...filters, from: e.target.value })} /></label>
                     <label className="text-sm">To<Input type="date" className="mt-1 w-40" value={filters.to} min={filters.from} onChange={(e) => setFilters({ ...filters, to: e.target.value })} /></label>
@@ -120,7 +120,7 @@ export function VictimAnalytics() {
                         </div>
                     )}
 
-                    <Card className="p-5 bg-card/50 backdrop-blur border-border">
+                    <Card className="p-5 bg-card border-border">
                         <h3 className="font-semibold text-foreground mb-1">District-wise statistics</h3>
                         <p className="text-xs text-muted-foreground mb-3">Based on optional, self-reported districts. Districts with fewer than {d.minGroupSize} enrolled people are hidden.</p>
                         {!d.districts.available ? (
@@ -168,7 +168,7 @@ export function VictimCases() {
 
     if (state.loading) return <LoadingState />
     return (
-        <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+        <Card className="border-border bg-card overflow-hidden">
             <div className="p-6 border-b border-border">
                 <h2 className="text-xl font-bold text-foreground">Victim Support Cases</h2>
                 <p className="text-sm text-muted-foreground">Pseudonymous case references only. Administrators cannot view check-in answers or personal details.</p>
@@ -233,7 +233,7 @@ export function AuditLog() {
     useEffect(() => { load() }, [load])
 
     return (
-        <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+        <Card className="border-border bg-card overflow-hidden">
             <div className="p-6 border-b border-border space-y-3">
                 <div>
                     <h2 className="text-xl font-bold text-foreground flex items-center gap-2"><ScrollText className="w-5 h-5 text-primary" /> Audit Log</h2>

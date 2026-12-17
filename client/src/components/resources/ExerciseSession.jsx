@@ -192,7 +192,7 @@ export default function ExerciseSession({ exercise, onClose }) {
                     ) : timer.status === 'running' ? (
                         <Button className="flex-1" variant="outline" onClick={timer.pause}><Pause className="mr-2 h-4 w-4" /> Pause</Button>
                     ) : (
-                        <Button className="flex-1 bg-gradient-primary text-white hover:opacity-90" onClick={startSession}>
+                        <Button className="flex-1 bg-gradient-primary text-primary-foreground hover:opacity-90" onClick={startSession}>
                             <Play className="mr-2 h-4 w-4" /> {timer.status === 'paused' ? 'Resume' : 'Start'}
                         </Button>
                     )}

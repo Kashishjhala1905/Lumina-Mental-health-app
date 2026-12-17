@@ -115,7 +115,7 @@ export default function VictimConsent() {
             {loadError && <Notice type="error" className="mb-4">{loadError}</Notice>}
 
             {active && (
-                <Card className="p-5 mb-6 bg-card/50 backdrop-blur border-primary/30">
+                <Card className="p-5 mb-6 bg-card border-primary/30">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <p className="font-semibold flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-primary" /> Monitoring is active <Badge tone="green">Consent given</Badge></p>
@@ -137,7 +137,7 @@ export default function VictimConsent() {
 
             <div className="grid md:grid-cols-2 gap-4 mb-6">
                 {SECTIONS.map((s) => (
-                    <Card key={s.title} className="p-5 bg-card/50 backdrop-blur border-border">
+                    <Card key={s.title} className="p-5 bg-card border-border">
                         <h2 className="font-semibold text-foreground flex items-center gap-2 mb-3"><s.icon className="w-5 h-5 text-primary" aria-hidden="true" /> {s.title}</h2>
                         <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-5">
                             {s.points.map((p) => <li key={p}>{p}</li>)}
@@ -148,7 +148,7 @@ export default function VictimConsent() {
             <Notice type="info" className="mb-6">{PROTOTYPE_NOTICE}</Notice>
 
             {!active && (
-                <Card className="p-6 bg-card/50 backdrop-blur border-border mb-8">
+                <Card className="p-6 bg-card border-border mb-8">
                     <form onSubmit={submit} className="space-y-5" noValidate>
                         <fieldset className="space-y-3">
                             <legend className="font-semibold text-foreground flex items-center gap-2 mb-2"><FileCheck2 className="w-5 h-5 text-primary" /> Your consent</legend>

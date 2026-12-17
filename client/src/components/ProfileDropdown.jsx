@@ -1,93 +1,141 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useId } from 'react';
 import { User, LogOut, LayoutDashboard, ShieldCheck, History, MessageSquareHeart } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 import { homeFor, ROLE_LABEL } from '@/lib/roles';
+import { cn } from '@/lib/utils';
 
-export default function ProfileDropdown({ align = 'right' }) {
+const initialOf = (user) => (user?.name || user?.username || '?').trim().charAt(0).toUpperCase();
+
+/** Account actions (unchanged from the previous navbar menu). Used by the rail popover and the mobile sheet. */
+export function AccountMenuItems({ onNavigate, itemClassName }) {
     const { user, logout } = useAuth();
-    const [isOpen, setIsOpen] = useState(false);
     const [signingOut, setSigningOut] = useState(false);
-    const dropdownRef = useRef(null);
-
-    // Close dropdown when clicking outside or pressing Escape
-    useEffect(() => {
-        function handleClickOutside(event) {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-                setIsOpen(false);
-            }
-        }
-        const onKey = (e) => { if (e.key === 'Escape') setIsOpen(false); };
-        document.addEventListener("mousedown", handleClickOutside);
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.removeEventListener("mousedown", handleClickOutside);
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [dropdownRef]);
 
     const handleLogout = async () => {
         setSigningOut(true);
-        setIsOpen(false);
+        onNavigate?.();
         // Ends the session, clears the account state and returns to the public homepage
         await logout();
         setSigningOut(false);
     };
 
-    const itemClass = "group flex w-full items-center px-4 py-2 text-sm text-popover-foreground hover:bg-accent hover:text-accent-foreground";
+    const itemClass = cn(
+        'group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent focus-visible:bg-accent',
+        itemClassName
+    );
+    const icon = 'h-4 w-4 text-primary';
 
     return (
-        <div className="relative ml-1" ref={dropdownRef}>
+        <>
+            <Link to={homeFor(user)} onClick={onNavigate} className={itemClass}>
+                <LayoutDashboard className={icon} aria-hidden="true" /> My Dashboard
+            </Link>
+            {user?.role === 'user' && (
+                <Link to="/history" onClick={onNavigate} className={itemClass}>
+                    <History className={icon} aria-hidden="true" /> My History
+                </Link>
+            )}
+            {user?.role === 'user' && (
+                <Link to="/victim-support/dashboard" onClick={onNavigate} className={itemClass}>
+                    <ShieldCheck className={icon} aria-hidden="true" /> Victim Support
+                </Link>
+            )}
+            <Link to="/profile" onClick={onNavigate} className={itemClass}>
+                <User className={icon} aria-hidden="true" /> Profile & Security
+            </Link>
+            <Link to="/feedback" onClick={onNavigate} className={itemClass}>
+                <MessageSquareHeart className={icon} aria-hidden="true" /> Give Feedback
+            </Link>
+            <div className="my-1 h-px bg-border" role="separator" />
+            <button type="button" onClick={handleLogout} disabled={signingOut} className={cn(itemClass, 'text-destructive hover:bg-destructive/10')}>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                {signingOut ? 'Signing out...' : 'Sign out'}
+            </button>
+        </>
+    );
+}
+
+export function AccountSummary({ className }) {
+    const { user } = useAuth();
+    return (
+        <div className={cn('flex items-center gap-3', className)}>
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-primary font-display text-base font-semibold text-primary-foreground">
+                {initialOf(user)}
+            </span>
+            <div className="min-w-0">
+                <p className="truncate font-bold text-foreground">{user?.name}</p>
+                <p className="truncate text-xs text-muted-foreground">{user?.username ? `@${user.username}` : user?.email}</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{ROLE_LABEL[user?.role] || user?.role}</p>
+                {user?.counselorApplication?.status === 'pending' && (
+                    <p className="text-xs text-amber-600">Counselor application pending</p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Profile button + menu. In the navigation rail it sits at the bottom and the menu opens to the right.
+ * @param {"rail"|"right"|"left"} align
+ */
+export default function ProfileDropdown({ align = 'rail', expanded = false }) {
+    const { user } = useAuth();
+    const [isOpen, setIsOpen] = useState(false);
+    const dropdownRef = useRef(null);
+    const buttonRef = useRef(null);
+    const menuId = useId();
+
+    // Close when clicking outside or pressing Escape (focus returns to the button)
+    useEffect(() => {
+        if (!isOpen) return undefined;
+        function handleClickOutside(event) {
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setIsOpen(false);
+        }
+        const onKey = (e) => {
+            if (e.key === 'Escape') { setIsOpen(false); buttonRef.current?.focus(); }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [isOpen]);
+
+    const position = align === 'rail'
+        ? 'left-full bottom-0 ml-4 origin-bottom-left'
+        : align === 'left' ? 'left-0 mt-2 origin-top-left' : 'right-0 mt-2 origin-top-right';
+
+    return (
+        <div className="relative" ref={dropdownRef}>
             <button
+                ref={buttonRef}
+                type="button"
                 onClick={() => setIsOpen(!isOpen)}
-                className="relative w-10 h-10 rounded-full bg-gradient-to-r from-primary to-primary/80 text-primary-foreground hover:opacity-90 transition-all shadow-md flex items-center justify-center border-2 border-background ring-2 ring-primary/20"
-                aria-label="User menu"
+                className={cn(
+                    'group flex items-center gap-3 rounded-full transition-all',
+                    expanded ? 'w-full p-1 pr-3 hover:bg-accent' : 'p-0'
+                )}
+                aria-label={`Account menu for ${user?.name || 'your account'}`}
                 aria-expanded={isOpen}
+                aria-controls={isOpen ? menuId : undefined}
             >
-                {user?.name ? (
-                    <span className="text-lg font-bold">
-                        {user.name.charAt(0).toUpperCase()}
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gradient-primary font-display text-lg font-semibold text-primary-foreground shadow-soft ring-2 ring-card transition-transform group-hover:scale-105">
+                    {user?.name ? initialOf(user) : <User className="h-5 w-5" />}
+                </span>
+                {expanded && (
+                    <span className="min-w-0 text-left">
+                        <span className="block truncate text-sm font-bold text-foreground">{user?.name}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{ROLE_LABEL[user?.role] || user?.role}</span>
                     </span>
-                ) : (
-                    <User className="w-5 h-5" />
                 )}
             </button>
 
             {isOpen && (
-                <div className={`absolute ${align === 'left' ? 'left-0 origin-top-left' : 'right-0 origin-top-right'} z-50 mt-2 w-56 rounded-md bg-popover shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none border border-border`}>
-                    <div className="py-1">
-                        <div className="px-4 py-2 text-sm text-muted-foreground border-b border-border">
-                            <p className="font-medium truncate text-foreground">{user?.name}</p>
-                            <p className="truncate text-xs">{user?.username ? `@${user.username}` : user?.email}</p>
-                            <p className="text-xs text-primary mt-0.5">{ROLE_LABEL[user?.role] || user?.role}</p>
-                            {user?.counselorApplication?.status === 'pending' && (
-                                <p className="text-xs text-amber-600 mt-0.5">Counselor application pending</p>
-                            )}
-                        </div>
-                        <Link to={homeFor(user)} onClick={() => setIsOpen(false)} className={itemClass}>
-                            <LayoutDashboard className="mr-2 h-4 w-4" aria-hidden="true" /> My Dashboard
-                        </Link>
-                        {user?.role === 'user' && (
-                            <Link to="/history" onClick={() => setIsOpen(false)} className={itemClass}>
-                                <History className="mr-2 h-4 w-4" aria-hidden="true" /> My History
-                            </Link>
-                        )}
-                        {user?.role === 'user' && (
-                            <Link to="/victim-support/dashboard" onClick={() => setIsOpen(false)} className={itemClass}>
-                                <ShieldCheck className="mr-2 h-4 w-4" aria-hidden="true" /> Victim Support
-                            </Link>
-                        )}
-                        <Link to="/profile" onClick={() => setIsOpen(false)} className={itemClass}>
-                            <User className="mr-2 h-4 w-4" aria-hidden="true" /> Profile & Security
-                        </Link>
-                        <Link to="/feedback" onClick={() => setIsOpen(false)} className={itemClass}>
-                            <MessageSquareHeart className="mr-2 h-4 w-4" aria-hidden="true" /> Give Feedback
-                        </Link>
-                        <button onClick={handleLogout} disabled={signingOut} className={itemClass}>
-                            <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
-                            {signingOut ? 'Signing out...' : 'Sign out'}
-                        </button>
-                    </div>
+                <div id={menuId} role="group" aria-label="Account" className={cn('absolute z-[70] w-64 animate-pop-in rounded-2xl border border-border bg-popover p-2 shadow-lift', position)}>
+                    <AccountSummary className="border-b border-border px-2 pb-3 pt-1.5 mb-1" />
+                    <AccountMenuItems onNavigate={() => setIsOpen(false)} />
                 </div>
             )}
         </div>

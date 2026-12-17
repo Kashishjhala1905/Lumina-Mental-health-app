@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import BrandLogo from '@/components/BrandLogo'
+import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field } from '@/components/ui/field'
@@ -31,19 +32,14 @@ export default function ForgotPassword() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 relative overflow-hidden">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none -z-10">
-                <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
-                <div className="absolute bottom-20 right-10 w-72 h-72 bg-secondary/20 rounded-full blur-[100px] animate-pulse delay-1000" />
-            </div>
-
-            <Card className="w-full max-w-md border-border bg-card/80 backdrop-blur-md">
+        <AuthLayout>
+            <Card className="w-full max-w-md shadow-lift rounded-[2rem]">
                 <CardHeader className="text-center space-y-2">
                     <Link to="/" className="mx-auto flex flex-col items-center gap-1.5" aria-label="Lumina home">
                         <BrandLogo size="lg" alt="" />
-                        <span className="text-sm font-bold gradient-text">Lumina</span>
+                        <span className="font-display text-lg font-semibold text-foreground">Lumina</span>
                     </Link>
-                    <CardTitle className="text-2xl font-bold gradient-text">Forgot Password</CardTitle>
+                    <CardTitle className="text-3xl font-semibold text-foreground">Forgot Password</CardTitle>
                     <CardDescription>Enter the email address you registered with and we'll send you a link to reset your password.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -60,7 +56,7 @@ export default function ForgotPassword() {
                             <Field id="forgot-email" label="Email Address" required error={state.fieldError}>
                                 <Input type="email" autoComplete="email" placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
                             </Field>
-                            <Button type="submit" disabled={state.loading} className="w-full bg-gradient-primary text-white">
+                            <Button type="submit" disabled={state.loading} className="w-full" size="lg">
                                 {state.loading ? 'Sending...' : 'Send reset link'}
                             </Button>
                         </form>
@@ -70,6 +66,6 @@ export default function ForgotPassword() {
                     <Link to="/login" className="text-primary hover:underline font-medium">Back to sign in</Link>
                 </CardFooter>
             </Card>
-        </div>
+        </AuthLayout>
     )
 }

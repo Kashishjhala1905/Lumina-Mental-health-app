@@ -11,26 +11,27 @@ export const CATEGORY_BANDS = [
     { name: "Urgent Support Needed", y1: 70, y2: 100 },
 ]
 
+// Navy + lavender chart themes matching the mascot: lilac + muted pink series. Max 2 series per chart.
 export const THEMES = {
     light: {
         surface: "#ffffff",
-        series: ["#a855f7", "#ec4899"],
-        grid: "#e7e5ef",
-        axis: "#c9c6d6",
-        muted: "#6b7280",
-        text: "#0f172a",
+        series: ["#7c4dd6", "#c2457f"],
+        grid: "#eee8f6",
+        axis: "#d6cce6",
+        muted: "#5e5577",
+        text: "#1e1a33",
         tooltipBg: "#ffffff",
-        tooltipBorder: "rgba(15,23,42,0.12)",
+        tooltipBorder: "rgba(30,26,51,0.12)",
     },
     dark: {
-        surface: "#0f172a",
-        series: ["#a855f7", "#ec4899"],
-        grid: "#1e293b",
-        axis: "#334155",
-        muted: "#9ca3af",
-        text: "#f3f4f6",
-        tooltipBg: "#111827",
-        tooltipBorder: "rgba(255,255,255,0.12)",
+        surface: "#161329",
+        series: ["#b69cf0", "#e8a0c4"],
+        grid: "#2a2445",
+        axis: "#3a3260",
+        muted: "#c9bedb",
+        text: "#f5f0fa",
+        tooltipBg: "#1c1735",
+        tooltipBorder: "rgba(245,240,250,0.12)",
     },
 }
 

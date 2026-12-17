@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 const POLL_MS = 60000
 
-export default function NotificationBell() {
+export default function NotificationBell({ placement = "rail" }) {
     const { user } = useAuth()
     const [open, setOpen] = useState(false)
     const [items, setItems] = useState([])
@@ -61,21 +61,21 @@ export default function NotificationBell() {
         <div className="relative" ref={ref}>
             <button
                 onClick={() => { setOpen(!open); if (!open) load() }}
-                className="relative p-2 rounded-lg text-foreground dark:text-white hover:bg-primary/10 dark:hover:bg-gray-700 transition-colors"
+                className="relative grid h-11 w-11 place-items-center rounded-2xl text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 aria-label={`Notifications${unread ? ` (${unread} unread)` : ""}`}
                 aria-expanded={open}
             >
                 <Bell className="w-5 h-5" />
                 {unread > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-primary text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-primary text-primary-foreground text-[10px] ring-2 ring-card font-bold flex items-center justify-center">
                         {unread > 9 ? "9+" : unread}
                     </span>
                 )}
             </button>
             {open && (
-                <div className="absolute right-0 z-50 mt-2 w-80 max-w-[90vw] rounded-xl bg-popover border border-border shadow-lg overflow-hidden" role="dialog" aria-label="Notifications">
+                <div className={cn("absolute z-[70] w-80 max-w-[calc(100vw-2rem)] animate-pop-in rounded-2xl bg-popover border border-border shadow-lift overflow-hidden", placement === "rail" ? "left-full bottom-0 ml-4" : placement === "up" ? "right-0 bottom-full mb-2" : "right-0 mt-2")} role="dialog" aria-label="Notifications">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <p className="font-semibold text-sm">Notifications</p>
+                        <p className="font-display font-semibold text-foreground">Notifications</p>
                         {unread > 0 && (
                             <button onClick={markAll} className="text-xs text-primary hover:underline flex items-center gap-1">
                                 <CheckCheck className="w-3.5 h-3.5" /> Mark all read
@@ -89,7 +89,7 @@ export default function NotificationBell() {
                             <button
                                 key={n._id}
                                 onClick={() => openItem(n)}
-                                className={cn("w-full text-left px-4 py-3 border-b border-border last:border-0 hover:bg-primary/5 transition-colors", !n.read && "bg-primary/5")}
+                                className={cn("w-full text-left px-4 py-3 border-b border-border last:border-0 hover:bg-accent transition-colors", !n.read && "bg-primary/[0.06]")}
                             >
                                 <div className="flex items-start gap-2">
                                     {!n.read && <span className="mt-1.5 w-2 h-2 rounded-full bg-gradient-primary shrink-0" aria-label="Unread" />}

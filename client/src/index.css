@@ -2,282 +2,343 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ================= BASE ================= */
+/* =====================================================================
+   LUMINA — NAVY + LAVENDER THEME
+   Lumina's original dark navy + purple/pink identity, refined to match the lavender brain mascot
+   (body #E3D9EA, lilac #BCA7C5, mauve outline #9A7EA2, blush #E4A3A6, golden star #FDDE99).
+   Colours are RGB triplets so Tailwind opacity modifiers work (bg-primary/10).
+   All text/action pairs meet WCAG AA on their surfaces.
+   ===================================================================== */
 @layer base {
+  :root {
+    --background: 251 249 254;        /* #FBF9FE lavender-white */
+    --background-alt: 246 242 252;    /* #F6F2FC */
+    --card: 255 255 255;              /* #FFFFFF */
+    --card-alt: 243 238 250;          /* #F3EEFA soft lilac */
+    --foreground: 30 26 51;           /* #1E1A33 navy-violet text */
+    --muted: 243 238 250;             /* #F3EEFA */
+    --muted-foreground: 94 85 119;    /* #5E5577 */
+    --faint: 154 146 174;             /* #9A92AE decorative / placeholder */
+    --primary: 124 77 214;            /* #7C4DD6 violet */
+    --primary-foreground: 255 255 255;
+    --caramel: 194 87 140;            /* #C2578C muted rose (accent slot) */
+    --secondary: 194 69 127;          /* #C2457F muted pink */
+    --secondary-foreground: 255 255 255;
+    --accent: 239 231 251;            /* #EFE7FB */
+    --accent-foreground: 91 52 176;   /* #5B34B0 */
+    --destructive: 214 60 74;         /* #D63C4A */
+    --destructive-foreground: 255 255 255;
+    --border: 231 224 242;            /* #E7E0F2 */
+    --input: 220 210 236;             /* #DCD2EC */
+    --ring: 139 92 246;               /* #8B5CF6 */
+    --highlight: 176 122 20;          /* #B07A14 golden star (deepened for contrast on white) */
+    --shadow: 40 24 80;               /* violet-tinted shadow */
+    --glow: 182 156 240;              /* #B69CF0 lavender glow */
+    --gradient-primary: linear-gradient(135deg, #7c4dd6 0%, #c2457f 100%);
+    --gradient-warm: linear-gradient(160deg, #ffffff 0%, #fbf8fe 55%, #f1e9fb 100%);
+    --gradient-text: linear-gradient(to right, #6d3fcf, #c2457f);
+    color-scheme: light;
+  }
+
+  html.dark {
+    --background: 11 15 26;           /* #0B0F1A deep navy (original) */
+    --background-alt: 16 14 34;       /* #100E22 navy-violet */
+    --card: 22 19 41;                 /* #161329 dark purple surface */
+    --card-alt: 34 28 58;             /* #221C3A */
+    --foreground: 245 240 250;        /* #F5F0FA white with a lavender tint */
+    --muted: 34 28 58;                /* #221C3A */
+    --muted-foreground: 201 190 219;  /* #C9BEDB soft lavender */
+    --faint: 142 131 168;             /* #8E83A8 */
+    --primary: 182 156 240;           /* #B69CF0 lilac */
+    --primary-foreground: 26 20 51;   /* #1A1433 dark text on lilac */
+    --caramel: 227 161 200;           /* #E3A1C8 muted pink (accent slot) */
+    --secondary: 232 160 196;         /* #E8A0C4 muted pink */
+    --secondary-foreground: 26 20 51;
+    --accent: 42 34 72;               /* #2A2248 hover surface */
+    --accent-foreground: 245 240 250;
+    --destructive: 240 122 134;       /* #F07A86 */
+    --destructive-foreground: 26 20 51;
+    --border: 42 36 69;               /* #2A2445 */
+    --input: 53 45 85;                /* #352D55 */
+    --ring: 196 168 245;              /* #C4A8F5 */
+    --highlight: 242 212 143;         /* #F2D48F golden star */
+    --shadow: 0 0 0;
+    --glow: 169 139 232;              /* #A98BE8 lavender glow */
+    --gradient-primary: linear-gradient(135deg, #b69cf0 0%, #e3a1c8 100%);
+    --gradient-warm: linear-gradient(160deg, #181431 0%, #100e22 55%, #0b0f1a 100%);
+    --gradient-text: linear-gradient(to right, #c9b2f7, #eba6c8);
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    /* Off-screen slide-in cards must never widen the page (mobile browsers zoom out otherwise) */
+    overflow-x: clip;
+  }
+
   body {
-    @apply bg-background text-foreground font-sans transition-colors duration-300;
-    font-family: "Poppins", sans-serif;
+    @apply bg-background text-foreground font-sans antialiased;
+    background-image:
+      radial-gradient(1200px 600px at 85% -10%, rgb(var(--glow) / 0.12), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgb(var(--caramel) / 0.08), transparent 60%);
+    background-attachment: fixed;
+    font-feature-settings: "kern", "liga";
+    transition: background-color 0.35s ease, color 0.35s ease;
+    overflow-x: clip;
   }
 
-  /* ================= DARK MODE GLOBAL ================= */
-
-  html.dark body {
-    background-color: #0b0f1a !important;
-    color: #ffffff !important;
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+    font-optical-sizing: auto;
   }
 
-  /* Background overrides */
-  html.dark .bg-white {
-    background-color: #111827 !important;
+  ::selection {
+    background: rgb(var(--glow) / 0.45);
+    color: rgb(var(--foreground));
   }
 
-  html.dark .bg-background {
-    background-color: #0b0f1a !important;
+  /* Visible, consistent keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+  [class*="focus-visible:ring"]:focus-visible { outline: none; }
+
+  input::placeholder, textarea::placeholder { color: rgb(var(--faint)); opacity: 1; }
+
+  /* Native selects / date pickers follow the theme */
+  select, input[type="date"], input[type="time"] { color-scheme: inherit; }
+
+  /* Slim scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--input)) transparent; }
+}
+
+/* ================= COMPONENT LAYER ================= */
+@layer components {
+  /* Surfaces */
+  .surface {
+    @apply rounded-2xl border border-border bg-card shadow-soft;
+  }
+  .surface-alt {
+    @apply rounded-2xl border border-border/70 bg-card-alt;
+  }
+  .surface-hover {
+    @apply transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lift hover:border-primary/25;
   }
 
-  html.dark .bg-card {
-    background-color: #111827 !important;
+  /* Small uppercase label above section titles */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-[0.7rem] font-bold uppercase tracking-[0.18em] text-primary;
   }
 
-  html.dark .bg-muted {
-    background-color: #1f2937 !important;
+  /* Icon tile used by feature cards */
+  .icon-tile {
+    @apply grid place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/10;
   }
 
-  html.dark .bg-popover {
-    background-color: #111827 !important;
+  /* Small chips (filters, categories) */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground;
   }
-
-  /* Translucent cards (bg-card/50, bg-card/80 …) used across the app: keep them deep navy in dark mode
-     instead of translucent white (which rendered as washed-out gray with low-contrast text). */
-  html.dark [class*="bg-card/"] {
-    background-color: rgba(15, 23, 42, 0.78) !important;
-    border-color: rgba(255, 255, 255, 0.06) !important;
-  }
-
-  html.dark .text-popover-foreground {
-    color: #f3f4f6 !important;
-  }
-
-  html.dark .hover\:bg-accent:hover {
-    background-color: rgba(168, 85, 247, 0.15) !important;
-  }
-
-  html.dark .bg-gray-50,
-  html.dark .bg-gray-100 {
-    background-color: #111827 !important;
-  }
-
-  /* Text overrides */
-  html.dark .text-black,
-  html.dark .text-gray-900,
-  html.dark .text-gray-800,
-  html.dark .text-gray-700,
-  html.dark .text-gray-600,
-  html.dark .text-slate-700,
-  html.dark .text-slate-600 {
-    color: #ffffff !important;
-  }
-
-  html.dark .text-gray-500,
-  html.dark .text-gray-400,
-  html.dark .text-slate-500,
-  html.dark .text-muted-foreground,
-  html.dark .text-foreground,
-  html.dark .text-card-foreground {
-    color: #e5e7eb !important;
-  }
-
-  /* Headings */
-  html.dark h1,
-  html.dark h2,
-  html.dark h3,
-  html.dark h4,
-  html.dark h5,
-  html.dark h6 {
-    color: #ffffff !important;
-  }
-
-  /* Paragraphs / general text */
-  html.dark p,
-  html.dark span,
-  html.dark li,
-  html.dark label {
-    color: #f3f4f6 !important;
-  }
-
-  /* Borders */
-  html.dark .border-border,
-  html.dark .border-gray-200,
-  html.dark .border-gray-300 {
-    border-color: #1f2937 !important;
-  }
-
-  /* Inputs */
-  html.dark input,
-  html.dark textarea,
-  html.dark select {
-    background-color: #111827 !important;
-    color: #ffffff !important;
-    border-color: #1f2937 !important;
-  }
-
-  html.dark input::placeholder,
-  html.dark textarea::placeholder {
-    color: #9ca3af !important;
-  }
-
-  /* Prevent pink/gradient from breaking */
-  html.dark .gradient-text {
-    color: transparent !important;
-  }
-
-  /* Improve scrollbars in dark */
-  html.dark {
-    color-scheme: dark;
-  }
-  /* ================= PREMIUM DARK CARD SYSTEM ================= */
-
-  /* Dark card background (deep dark, not grey) */
-  html.dark .bg-white,
-  html.dark .bg-card,
-  html.dark .bg-gray-50,
-  html.dark .bg-gray-100 {
-    background-color: #0f172a !important; /* deep navy dark */
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
-    border-radius: 16px !important;
-  }
-
-  /* White readable text inside cards */
-  html.dark .bg-white *,
-  html.dark .bg-card *,
-  html.dark .bg-gray-50 *,
-  html.dark .bg-gray-100 * {
-    color: #ffffff !important;
-  }
-
-  /* Premium shadow */
-  html.dark .shadow,
-  html.dark .shadow-md,
-  html.dark .shadow-lg,
-  html.dark .shadow-xl {
-    box-shadow:
-      0 8px 25px rgba(0, 0, 0, 0.6),
-      0 0 0 1px rgba(255, 255, 255, 0.03);
-  }
-
-  /* Hover grow effect */
-  html.dark .bg-white:hover,
-  html.dark .bg-card:hover,
-  html.dark .bg-gray-50:hover,
-  html.dark .bg-gray-100:hover {
-    transform: scale(1.03);
-    transition: all 0.3s ease;
-    box-shadow:
-      0 12px 35px rgba(0, 0, 0, 0.8),
-      0 0 20px rgba(168, 85, 247, 0.15);
-  }
-  /* ================= DARK MODE CARDS ONLY ================= */
-
-  html.dark .shadow,
-  html.dark .shadow-md,
-  html.dark .shadow-lg,
-  html.dark .shadow-xl {
-    background-color: #111827 !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 16px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7) !important;
-    transition: transform 0.3s ease;
-  }
-
-  html.dark .shadow:hover,
-  html.dark .shadow-md:hover,
-  html.dark .shadow-lg:hover,
-  html.dark .shadow-xl:hover {
-    transform: scale(1.03);
+  .chip[aria-pressed="true"], .chip[data-active="true"] {
+    @apply border-transparent bg-gradient-primary text-primary-foreground shadow-soft;
   }
 }
 
 /* ================= UTILITIES ================= */
 @layer utilities {
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary;
+    background-image: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
   }
 
   .gradient-border {
-    @apply border-2 border-transparent bg-clip-padding;
-    background-image:
-      linear-gradient(#ffffff, #ffffff),
-      linear-gradient(135deg, #a855f7, #ec4899);
+    @apply border-2 border-transparent;
+    background-image: linear-gradient(rgb(var(--card)), rgb(var(--card))), var(--gradient-primary);
     background-origin: border-box;
     background-clip: padding-box, border-box;
   }
+
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .mb-safe { margin-bottom: env(safe-area-inset-bottom, 0px); }
 }
 
-/* Smooth transitions everywhere */
-* {
-  transition:
-    background-color 0.3s ease,
-    color 0.3s ease,
-    border-color 0.3s ease;
-}
- nav{
-  transform: none !important;
- }
-
-/* ================= HERO HEADLINE SHINE =================
-   A soft white highlight sweeps slowly across the letters (≈1.6s), fades out, pauses (≈2.2s), repeats.
-   Usage: <h1 className="hero-shine" data-shine="exact heading text">…</h1>
-   The highlight lives on an overlay (::after) clipped to the glyphs, so the heading's own text,
-   colours, gradient, font and layout are untouched (no layout shift). */
-.hero-shine {
-  position: relative;
+/* Room for the floating navigation rail (md and up); value set by components/shell/AppShell.jsx */
+@media (min-width: 768px) {
+  .app-with-nav {
+    padding-left: var(--rail-space, 108px);
+    transition: padding-left 0.3s ease-out;
+  }
 }
 
+/* Theme switch: colours ease together (only colour properties, never layout) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease !important;
+}
+
+/* ================= HOMEPAGE: ALTERNATING SCROLL REVEAL =================
+   components/ui/Reveal.jsx toggles data-revealed. Only opacity + transform animate (GPU-friendly,
+   no layout shift: the element keeps its box while hidden). */
+.reveal {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0), 18px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-from="left"] { --reveal-x: -24px; }
+.reveal[data-from="right"] { --reveal-x: 24px; }
+@media (min-width: 768px) {
+  .reveal[data-from="left"] { --reveal-x: -44px; }
+  .reveal[data-from="right"] { --reveal-x: 44px; }
+}
+.reveal[data-revealed="true"] { opacity: 1; transform: none; }
+
+/* ================= HERO HEADLINE SHINE (kept for existing markup) ================= */
+.hero-shine { position: relative; }
 .hero-shine::after {
   content: attr(data-shine);
-  content: attr(data-shine) / ""; /* decorative: browsers that support alt text won't announce it twice */
+  content: attr(data-shine) / "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   user-select: none;
   color: transparent;
   -webkit-text-fill-color: transparent;
-  background-image: linear-gradient(
-    105deg,
-    transparent 0%,
-    transparent 40%,
-    rgba(255, 255, 255, 0.35) 46%,
-    rgba(255, 255, 255, 0.75) 50%,
-    rgba(255, 255, 255, 0.35) 54%,
-    transparent 60%,
-    transparent 100%
-  );
+  background-image: linear-gradient(105deg, transparent 0%, transparent 40%, rgba(255, 255, 255, 0.35) 46%,
+      rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0.35) 54%, transparent 60%, transparent 100%);
   background-size: 250% 100%;
   background-repeat: no-repeat;
   background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.45));
   opacity: 0;
-  animation: hero-shine-sweep 3.8s ease-in-out 0.8s infinite;
-  will-change: background-position, opacity;
+  animation: hero-shine-sweep 5.5s ease-in-out 1.2s infinite;
 }
-
-/* 100% → 0% moves the white band from off-left to off-right (left-to-right sweep) */
 @keyframes hero-shine-sweep {
   0% { background-position: 100% 0; opacity: 0; }
   6% { opacity: 1; }
-  36% { opacity: 1; }
-  42% { background-position: 0% 0; opacity: 0; }
-  100% { background-position: 0% 0; opacity: 0; } /* pause before the next sweep */
+  30% { opacity: 1; }
+  36% { background-position: 0% 0; opacity: 0; }
+  100% { background-position: 0% 0; opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-shine::after {
-    animation: none;
-    display: none;
-  }
-  .breath-orb {
-    transition: none;
-  }
+/* ================= INTRO SPLASH (components/shell/IntroSplash.jsx) ================= */
+.splash-root {
+  background: var(--gradient-warm);
+  animation: splash-bg-in 0.5s ease-out both;
+}
+.splash-root[data-leaving="true"] {
+  opacity: 0;
+  transform: scale(1.015);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.splash-logo { animation: splash-logo-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both; }
+.splash-name { animation: splash-name-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.85s both; }
+.splash-word {
+  display: inline-block;
+  animation: splash-word-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(1.45s + var(--i) * 0.16s);
+}
+/* Soft light band that sweeps across the whole composition once everything is visible (~2s) */
+.splash-shine {
+  position: absolute;
+  inset: -20% -40%;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.75) 50%,
+      rgba(255, 255, 255, 0) 60%, transparent 65%);
+  mix-blend-mode: soft-light;
+  transform: translateX(-70%);
+  animation: splash-shine 2s ease-in-out 2.35s both;
+}
+.splash-shine.splash-shine--glint {
+  mix-blend-mode: normal;
+  opacity: 0.35;
+}
+@keyframes splash-bg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes splash-logo-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.92); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes splash-name-in {
+  from { opacity: 0; transform: translateY(12px); letter-spacing: 0.12em; }
+  to { opacity: 1; transform: none; letter-spacing: -0.01em; }
+}
+@keyframes splash-word-in {
+  from { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes splash-shine {
+  from { transform: translateX(-70%); }
+  to { transform: translateX(70%); }
+}
+
+/* Quote cross-fade on the homepage hero */
+.quote-fade-enter { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* Range sliders (meditation player): warm track + caramel thumb */
+.lumina-range { -webkit-appearance: none; appearance: none; height: 1.25rem; background: transparent; cursor: pointer; }
+.lumina-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: rgb(var(--input)); }
+.lumina-range::-moz-range-track { height: 6px; border-radius: 999px; background: rgb(var(--input)); }
+.lumina-range::-moz-range-progress { height: 6px; border-radius: 999px; background: rgb(var(--primary)); }
+.lumina-range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; margin-top: -6px; width: 18px; height: 18px; border-radius: 999px;
+  background: rgb(var(--primary)); border: 3px solid rgb(var(--card)); box-shadow: 0 2px 6px rgb(var(--shadow) / 0.35);
+}
+.lumina-range::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 999px; background: rgb(var(--primary));
+  border: 3px solid rgb(var(--card)); box-shadow: 0 2px 6px rgb(var(--shadow) / 0.35);
 }
 
 /* Paced-breathing cue in the meditation player */
-.breath-orb {
-  transition: transform 0.35s linear;
+.breath-orb { transition: transform 0.35s linear; }
+
+/* ================= AUTH BANNER (components/AuthBanner.jsx) =================
+   Sign-in / sign-up / sign-out banner, recoloured to the cream & espresso themes. */
+.lumina-auth-banner {
+  background-color: rgb(var(--card));
+  color: rgb(var(--foreground));
+  border: 1px solid rgb(var(--border));
+  box-shadow: 0 18px 40px -12px rgb(var(--shadow) / 0.3), 0 4px 12px -4px rgb(var(--shadow) / 0.12);
+  transform: translateY(calc(-100% - 2rem));
+  opacity: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease,
+    background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  will-change: transform, opacity;
+}
+.lumina-auth-banner[data-state="open"] { transform: translateY(0); opacity: 1; }
+.lumina-auth-banner .lw-app {
+  background-image: var(--gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lumina-auth-banner .lw-meta { color: rgb(var(--faint)); }
+.lumina-auth-banner .lw-title { color: rgb(var(--foreground)); }
+.lumina-auth-banner .lw-body { color: rgb(var(--muted-foreground)); }
+.lumina-auth-banner .lw-close { color: rgb(var(--faint)); }
+.lumina-auth-banner .lw-close:hover { color: rgb(var(--foreground)); background-color: rgb(var(--accent)); }
+
+/* ================= REDUCED MOTION ================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hero-shine::after, .splash-shine { display: none; }
+  .reveal { opacity: 1; transform: none; }
+  .lumina-auth-banner { transform: none; }
 }

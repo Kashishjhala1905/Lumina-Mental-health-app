@@ -2,6 +2,7 @@ import { createContext, startTransition, useCallback, useContext, useEffect, use
 import { useNavigate } from 'react-router-dom';
 import api, { SESSION_EXPIRED_EVENT } from '@/lib/api';
 import { normalizeRole } from '@/lib/roles';
+import { showAuthBanner } from '@/lib/authBanner';
 
 const AuthContext = createContext(null);
 
@@ -110,6 +111,7 @@ export const AuthProvider = ({ children }) => {
         setUser(next);
         setSessionMessage('');
         broadcast('signed-in');
+        showAuthBanner('login', next);
         return next;
     }, [broadcast]);
 
@@ -119,6 +121,7 @@ export const AuthProvider = ({ children }) => {
         setUser(next);
         setSessionMessage('');
         broadcast('signed-in');
+        showAuthBanner('signup', next);
         return { user: next, message: data.message };
     }, [broadcast]);
 
@@ -128,6 +131,7 @@ export const AuthProvider = ({ children }) => {
      */
     const logout = useCallback(async ({ everywhere = false, redirectTo = '/' } = {}) => {
         signingOutRef.current = true;
+        const signedOutUser = userRef.current; // for the "See you soon" banner
         try {
             await api.post('/auth/logout', { everywhere });
         } catch {
@@ -144,6 +148,7 @@ export const AuthProvider = ({ children }) => {
             if (redirectTo) navigateRef.current(redirectTo, { replace: true });
         });
         broadcast('signed-out');
+        if (signedOutUser) showAuthBanner('logout', signedOutUser, { everywhere });
         signingOutRef.current = false;
     }, [broadcast]);
 

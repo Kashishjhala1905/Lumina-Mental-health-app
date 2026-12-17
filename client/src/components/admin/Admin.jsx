@@ -130,7 +130,7 @@ export default function AdminComponent() {
                 {statCards.map((stat, i) => {
                     const Icon = stat.icon
                     return (
-                        <Card key={i} className="p-6 border-border bg-card/50 backdrop-blur">
+                        <Card key={i} className="p-6 border-border bg-card">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-muted-foreground text-sm font-medium">{stat.label}</p>
@@ -175,7 +175,7 @@ export default function AdminComponent() {
                 <TabsContent value="feedback"><FeedbackAdmin /></TabsContent>
 
                 <TabsContent value="requests">
-                    <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+                    <Card className="border-border bg-card overflow-hidden">
                         <div className="p-6 border-b border-border">
                             <h2 className="text-xl font-bold text-foreground">Pending Counselor Approvals</h2>
                         </div>
@@ -239,7 +239,7 @@ export default function AdminComponent() {
                 </TabsContent>
 
                 <TabsContent value="appointments">
-                    <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+                    <Card className="border-border bg-card overflow-hidden">
                         <div className="p-6 border-b border-border">
                             <h2 className="text-xl font-bold text-foreground">All Appointments</h2>
                         </div>
@@ -293,7 +293,7 @@ export default function AdminComponent() {
                 </TabsContent>
 
                 <TabsContent value="users">
-                    <Card className="border-border bg-card/50 backdrop-blur overflow-hidden">
+                    <Card className="border-border bg-card overflow-hidden">
                         <div className="p-6 border-b border-border">
                             <h2 className="text-xl font-bold text-foreground">All Users</h2>
                         </div>

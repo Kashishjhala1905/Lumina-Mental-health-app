@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Activity, BookOpen, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, MessageSquareHeart, MessagesSquare, Music2, Smile, Users, Eye, EyeOff } from 'lucide-react'
+import { Activity, Route, BookOpen, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, Dumbbell, MessageSquareHeart, MessagesSquare, Music2, Smile, Users, Eye, EyeOff } from 'lucide-react'
 import PageShell from '@/components/PageShell'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -62,11 +62,24 @@ function Pager({ page, pages, setPage }) {
 function ListShell({ q, empty, children }) {
     if (q.loading && !q.rows.length) return <LoadingState />
     if (q.error) return <Notice type="error">{q.error} <Button size="sm" variant="outline" className="ml-2" onClick={q.reload}>Try again</Button></Notice>
-    if (!q.rows.length) return <Card className="bg-card/50">{empty}</Card>
-    return <div className="space-y-3">{children}<Pager page={q.page} pages={q.pages} setPage={q.setPage} /></div>
+    if (!q.rows.length) return <Card>{empty}</Card>
+    return (
+        <div className="space-y-4">
+            {/* Timeline: a soft line connects each entry */}
+            <ol className="relative space-y-3 pl-7 before:absolute before:bottom-3 before:left-[0.6rem] before:top-3 before:w-px before:bg-gradient-to-b before:from-primary/40 before:via-border before:to-transparent">
+                {children}
+            </ol>
+            <Pager page={q.page} pages={q.pages} setPage={q.setPage} />
+        </div>
+    )
 }
 
-const Row = ({ children, ...rest }) => <Card className="p-4 bg-card/50 border-border flex flex-wrap items-center justify-between gap-3" {...rest}>{children}</Card>
+const Row = ({ children, ...rest }) => (
+    <li className="relative list-none">
+        <span aria-hidden="true" className="absolute -left-[1.55rem] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-card bg-primary shadow-[0_0_0_4px_rgb(var(--primary)/0.12)]" />
+        <Card className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 surface-hover" {...rest}>{children}</Card>
+    </li>
+)
 
 function AssessmentsSection({ range }) {
     const q = usePaged('/assessments/history', range)
@@ -154,10 +167,10 @@ function CheckinCalendar({ entries, month, setMonth }) {
     const shift = (n) => { const d = new Date(Date.UTC(y, m - 1 + n, 1)); setMonth(d.toISOString().slice(0, 7)) }
     const today = ymdLocal()
     return (
-        <Card className="p-5 bg-card/50 border-border">
+        <Card className="p-5">
             <div className="mb-3 flex items-center justify-between">
                 <Button size="icon" variant="ghost" onClick={() => shift(-1)} aria-label="Previous month"><ChevronLeft className="h-4 w-4" /></Button>
-                <h3 className="font-semibold text-foreground">{first.toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h3>
+                <h3 className="font-display text-lg font-semibold text-foreground">{first.toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' })}</h3>
                 <Button size="icon" variant="ghost" onClick={() => shift(1)} aria-label="Next month" disabled={month >= today.slice(0, 7)}><ChevronRight className="h-4 w-4" /></Button>
             </div>
             <div className="grid grid-cols-7 gap-1 text-center text-xs">
@@ -167,7 +180,7 @@ function CheckinCalendar({ entries, month, setMonth }) {
                     const e = byDay[day]
                     return (
                         <div key={day} title={e ? `${day}: ${e.mood}${e.notes ? ` – ${e.notes}` : ''}` : day}
-                            className={`aspect-square rounded-lg border p-1 ${e ? 'border-primary/30 bg-primary/10' : 'border-border'} ${day === today ? 'ring-1 ring-primary' : ''}`}>
+                            className={`aspect-square rounded-xl border p-1 ${e ? 'border-primary/25 bg-primary/10' : 'border-border/70 bg-background-alt'} ${day === today ? 'ring-2 ring-honey' : ''}`}>
                             <div className="text-[10px] text-muted-foreground">{Number(day.slice(8))}</div>
                             {e && <div className="text-base leading-none" aria-label={e.mood}>{MOOD_EMOJI[e.mood] || '•'}</div>}
                         </div>
@@ -197,7 +210,7 @@ function CheckinsSection({ range }) {
                         table={<DataTable columns={[{ key: 'date', label: 'Date' }, { key: 'emotional', label: 'Emotional state' }, { key: 'stress', label: 'Stress' }, { key: 'energy', label: 'Energy' }, { key: 'sleep', label: 'Sleep' }]} rows={trend.map((t) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v ?? '—'])))} />}>
                         <ScaleTrendChart data={trend} series={[{ key: 'emotional', name: 'Emotional state' }, { key: 'stress', name: 'Stress level' }]} />
                     </ChartCard>
-                ) : <Card className="p-5 bg-card/50 border-border text-sm text-muted-foreground grid place-items-center">Add emotional state, stress, energy and sleep ratings in your daily check-in to see trends here.</Card>}
+                ) : <Card className="p-6 text-sm text-muted-foreground grid place-items-center text-center bg-background-alt">Add emotional state, stress, energy and sleep ratings in your daily check-in to see trends here.</Card>}
             </div>
             <ListShell q={q} empty={<EmptyState icon={CalendarDays} title="No check-ins yet" action={<Button asChild><Link to="/dashboard">Check in today</Link></Button>}>One check-in per day; you can edit today's from your dashboard.</EmptyState>}>
                 {q.rows.map((e) => (
@@ -280,23 +293,23 @@ export default function History() {
     }[section]
 
     return (
-        <PageShell title="My" highlight="History" subtitle="Everything you have done in Lumina, visible only to you. Your records stay safe when you sign out." maxWidth="max-w-6xl">
+        <PageShell icon={Route} eyebrow="Your history" title="My" highlight="Journey" subtitle="Everything you have done in Lumina, visible only to you. Your records stay safe when you sign out." maxWidth="max-w-6xl">
             {summaryError && <Notice type="error" className="mb-4">{summaryError}</Notice>}
             <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
-                <nav aria-label="History sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+                <nav aria-label="History sections" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-6 lg:h-fit lg:flex-col lg:overflow-visible lg:rounded-[1.75rem] lg:border lg:border-border lg:bg-card lg:p-2.5 lg:shadow-soft">
                     {SECTIONS.map((item) => { const { key, label, count } = item; const SectionIcon = item.icon; return (
                         <button key={key} onClick={() => setParams({ section: key })} aria-current={section === key ? 'page' : undefined}
-                            className={`flex shrink-0 items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors ${section === key ? 'bg-gradient-primary text-white' : 'text-foreground hover:bg-primary/10'}`}>
+                            className={`flex shrink-0 items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left text-sm font-bold transition-colors ${section === key ? 'bg-gradient-primary text-primary-foreground shadow-soft' : 'border border-border bg-card text-foreground hover:bg-accent lg:border-transparent lg:bg-transparent'}`}>
                             <span className="flex items-center gap-2"><SectionIcon className="h-4 w-4" aria-hidden="true" /> {label}</span>
-                            {summary && <span className={`rounded-full px-2 text-xs ${section === key ? 'bg-white/20' : 'bg-muted text-muted-foreground'}`}>{summary.counts[count]}</span>}
+                            {summary && <span className={`rounded-full px-2 py-0.5 text-xs ${section === key ? 'bg-primary-foreground/20' : 'bg-card-alt text-muted-foreground'}`}>{summary.counts[count]}</span>}
                         </button>
                     ) })}
                 </nav>
                 <section aria-label={SECTIONS.find((s) => s.key === section).label} className="min-w-0 space-y-4">
-                    <Card className="flex flex-wrap items-end gap-3 p-4 bg-card/50 border-border">
+                    <Card className="flex flex-wrap items-end gap-3 p-4 bg-background-alt">
                         <Activity className="hidden h-5 w-5 self-center text-primary sm:block" aria-hidden="true" />
-                        <label className="space-y-1 text-xs font-medium">From<Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-9" /></label>
-                        <label className="space-y-1 text-xs font-medium">To<Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-9" /></label>
+                        <label className="space-y-1 text-xs font-bold text-foreground">From<Input type="date" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} className="h-10" /></label>
+                        <label className="space-y-1 text-xs font-bold text-foreground">To<Input type="date" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} className="h-10" /></label>
                         {(from || to) && <Button size="sm" variant="ghost" onClick={() => { setFrom(''); setTo('') }}>Clear dates</Button>}
                     </Card>
                     {content}

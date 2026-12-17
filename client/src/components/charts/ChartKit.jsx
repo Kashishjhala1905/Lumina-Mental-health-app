@@ -1,6 +1,6 @@
 // Shared chart building blocks (Recharts) following the Lumina data-viz rules:
-// - Categorical series use the validated brand pair (purple #a855f7, pink #ec4899): max 2 series per chart.
-//   Validated with the dataviz palette script on light (#ffffff) and dark (#0f172a / #111827) surfaces.
+// - Categorical series use the lavender pair (lilac + muted pink, see THEMES in chartUtils.js):
+//   max 2 series per chart, on white (#ffffff) and dark purple (#161329) surfaces.
 // - Monitoring categories use the reserved status palette and always carry a text label.
 // - Thin marks (2px lines, <=24px bars with 4px rounded data-ends), hairline solid grid, hover tooltips,
 //   and a table view for every chart so no value is gated behind hover or color.
@@ -19,17 +19,17 @@ export function ChartCard({ title, subtitle, table, children, className, height 
     const [showTable, setShowTable] = useState(false)
     const headingId = useId()
     return (
-        <Card className={cn("p-5 bg-card/50 backdrop-blur border-border", className)} role="figure" aria-labelledby={headingId}>
+        <Card className={cn("p-5", className)} role="figure" aria-labelledby={headingId}>
             <div className="flex items-start justify-between gap-3 mb-3">
                 <div>
-                    <h3 id={headingId} className="font-semibold text-foreground">{title}</h3>
+                    <h3 id={headingId} className="font-display text-lg font-semibold text-foreground">{title}</h3>
                     {subtitle && <p className="text-xs text-muted-foreground mt-0.5">{subtitle}</p>}
                 </div>
                 {table && !empty && (
                     <button
                         type="button"
                         onClick={() => setShowTable((v) => !v)}
-                        className="shrink-0 inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs text-muted-foreground hover:text-primary hover:border-primary/40"
+                        className="shrink-0 inline-flex items-center gap-1 rounded-full border border-border bg-background-alt px-2.5 py-1 text-xs font-bold text-muted-foreground hover:text-primary hover:border-primary/40"
                         aria-pressed={showTable}
                     >
                         {showTable ? <><LineIcon className="w-3.5 h-3.5" /> Chart</> : <><Table2 className="w-3.5 h-3.5" /> Table</>}
@@ -74,7 +74,7 @@ export function DataTable({ columns, rows }) {
 function ChartTooltip({ active, payload, label, labelFormatter, valueFormatter, theme }) {
     if (!active || !payload?.length) return null
     return (
-        <div className="rounded-lg px-3 py-2 text-xs shadow-sm" style={{ background: theme.tooltipBg, border: `1px solid ${theme.tooltipBorder}`, color: theme.text }}>
+        <div className="rounded-xl px-3 py-2 text-xs shadow-soft" style={{ background: theme.tooltipBg, border: `1px solid ${theme.tooltipBorder}`, color: theme.text }}>
             <div className="font-semibold mb-1">{labelFormatter ? labelFormatter(label, payload) : label}</div>
             {payload.map((p) => (
                 <div key={p.dataKey} className="flex items-center gap-2">
@@ -214,14 +214,14 @@ export function HBarChart({ data, labelKey = "label", valueKey = "value", name =
 /** KPI stat tile: label · value · optional hint. */
 export function StatTile({ label, value, hint, icon: Icon, accent = false }) {
     return (
-        <Card className="p-5 bg-card/50 backdrop-blur border-border">
+        <Card className="p-5">
             <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                     <p className="text-sm text-muted-foreground">{label}</p>
-                    <p className={cn("text-3xl font-semibold mt-1", accent ? "gradient-text" : "text-foreground")}>{value ?? "—"}</p>
+                    <p className={cn("font-display text-3xl font-semibold mt-1", accent ? "gradient-text" : "text-foreground")}>{value ?? "—"}</p>
                     {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
                 </div>
-                {Icon && <div className="p-2.5 rounded-xl bg-primary/10 shrink-0"><Icon className="w-5 h-5 text-primary" aria-hidden="true" /></div>}
+                {Icon && <div className="icon-tile h-11 w-11 shrink-0"><Icon className="w-5 h-5" aria-hidden="true" /></div>}
             </div>
         </Card>
     )

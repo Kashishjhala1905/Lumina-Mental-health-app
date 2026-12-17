@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import BrandLogo from '@/components/BrandLogo'
+import AuthLayout from '@/components/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { Notice, LoadingState } from '@/components/ui/notice'
@@ -43,19 +44,14 @@ export default function ResetPassword() {
     }
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4 relative overflow-hidden">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full max-w-7xl pointer-events-none -z-10">
-                <div className="absolute top-20 left-10 w-72 h-72 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
-                <div className="absolute bottom-20 right-10 w-72 h-72 bg-secondary/20 rounded-full blur-[100px] animate-pulse delay-1000" />
-            </div>
-
-            <Card className="w-full max-w-md border-border bg-card/80 backdrop-blur-md">
+        <AuthLayout>
+            <Card className="w-full max-w-md shadow-lift rounded-[2rem]">
                 <CardHeader className="text-center space-y-2">
                     <Link to="/" className="mx-auto flex flex-col items-center gap-1.5" aria-label="Lumina home">
                         <BrandLogo size="lg" alt="" />
-                        <span className="text-sm font-bold gradient-text">Lumina</span>
+                        <span className="font-display text-lg font-semibold text-foreground">Lumina</span>
                     </Link>
-                    <CardTitle className="text-2xl font-bold gradient-text">Choose a New Password</CardTitle>
+                    <CardTitle className="text-3xl font-semibold text-foreground">Choose a New Password</CardTitle>
                     <CardDescription>Your new password signs you out of every other device.</CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -78,7 +74,7 @@ export default function ResetPassword() {
                             <Field id="confirm-new-password" label="Confirm New Password" required error={state.errors.confirmPassword}>
                                 <PasswordInput autoComplete="new-password" value={form.confirmPassword} onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })} />
                             </Field>
-                            <Button type="submit" disabled={state.saving} className="w-full bg-gradient-primary text-white">
+                            <Button type="submit" disabled={state.saving} className="w-full" size="lg">
                                 {state.saving ? 'Saving...' : 'Reset password'}
                             </Button>
                         </form>
@@ -88,6 +84,6 @@ export default function ResetPassword() {
                     <Link to="/login" className="text-primary hover:underline font-medium">Back to sign in</Link>
                 </CardFooter>
             </Card>
-        </div>
+        </AuthLayout>
     )
 }

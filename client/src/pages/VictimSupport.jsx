@@ -83,9 +83,9 @@ export default function VictimSupport() {
                 <h2 className="text-2xl font-bold text-foreground mb-6 text-center">How it works</h2>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {STEPS.map((s, i) => (
-                        <Card key={s.title} className="p-6 bg-card/50 backdrop-blur border-border hover:border-primary/50 transition-colors">
+                        <Card key={s.title} className="p-6 bg-card border-border hover:border-primary/50 transition-colors">
                             <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-white shrink-0"><s.icon className="w-5 h-5" /></div>
+                                <div className="w-10 h-10 rounded-xl bg-gradient-primary flex items-center justify-center text-primary-foreground shrink-0"><s.icon className="w-5 h-5" /></div>
                                 <span className="text-xs font-semibold text-primary">Step {i + 1}</span>
                             </div>
                             <h3 className="font-semibold text-foreground mb-1">{s.title}</h3>
@@ -99,7 +99,7 @@ export default function VictimSupport() {
                 <h2 className="text-2xl font-bold text-foreground mb-6 text-center">Our privacy commitments</h2>
                 <div className="grid sm:grid-cols-2 gap-4">
                     {PROMISES.map((p) => (
-                        <Card key={p.title} className="p-5 bg-card/50 backdrop-blur border-border flex gap-4">
+                        <Card key={p.title} className="p-5 bg-card border-border flex gap-4">
                             <p.icon className="w-6 h-6 text-primary shrink-0 mt-0.5" aria-hidden="true" />
                             <div>
                                 <h3 className="font-semibold text-foreground">{p.title}</h3>

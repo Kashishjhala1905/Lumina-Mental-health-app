@@ -48,7 +48,7 @@ function Overview({ data }) {
             )}
 
             {!latest ? (
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <EmptyState icon={ClipboardList} title="No check-ins yet" action={consent.status === 'active' && <Button asChild><Link to="/victim-support/check-in">Start your first check-in</Link></Button>}>
                         Your trends and monitoring results will appear here after your first check-in.
                     </EmptyState>
@@ -75,7 +75,7 @@ function Overview({ data }) {
                 </>
             )}
 
-            <Card className="p-5 bg-card/50 backdrop-blur border-border">
+            <Card className="p-5 bg-card border-border">
                 <h3 className="font-semibold text-foreground mb-3">Support requests & alerts</h3>
                 {alerts.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No check-ins have been flagged for counselor review.</p>
@@ -116,13 +116,13 @@ function History() {
 
     if (state.error) return <Notice type="error">{state.error}</Notice>
     if (!state.pagination && state.loading) return <LoadingState label="Loading check-in history..." />
-    if (!state.rows.length) return <Card className="bg-card/50 backdrop-blur border-border"><EmptyState icon={ListChecks} title="No check-ins yet" /></Card>
+    if (!state.rows.length) return <Card className="bg-card border-border"><EmptyState icon={ListChecks} title="No check-ins yet" /></Card>
 
     return (
         <div className={state.loading ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
             <div className="space-y-3">
                 {state.rows.map((c) => (
-                    <details key={c._id} className="group rounded-xl border border-border bg-card/50 backdrop-blur">
+                    <details key={c._id} className="group rounded-xl border border-border bg-card">
                         <summary className="cursor-pointer list-none p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
                                 <p className="font-medium text-sm">{new Date(c.createdAt).toLocaleString()}</p>
@@ -166,7 +166,7 @@ function History() {
 function SupportPlans({ plans }) {
     if (!plans.length) {
         return (
-            <Card className="bg-card/50 backdrop-blur border-border">
+            <Card className="bg-card border-border">
                 <EmptyState icon={HeartHandshake} title="No support plan yet">
                     When your counselor creates a support plan with you, it will appear here.
                 </EmptyState>
@@ -176,7 +176,7 @@ function SupportPlans({ plans }) {
     return (
         <div className="space-y-6">
             {plans.map((p) => (
-                <Card key={p._id} className="p-6 bg-card/50 backdrop-blur border-border">
+                <Card key={p._id} className="p-6 bg-card border-border">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
                         <div>
                             <h3 className="font-semibold text-lg text-foreground">{p.title}</h3>
@@ -306,7 +306,7 @@ function Settings({ data, reload }) {
 
     return (
         <div className="grid lg:grid-cols-2 gap-6">
-            <Card className="p-6 bg-card/50 backdrop-blur border-border">
+            <Card className="p-6 bg-card border-border">
                 <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2"><BellRing className="w-5 h-5 text-primary" /> Check-in reminders</h3>
                 <p className="text-xs text-muted-foreground mb-4">Reminders are gentle in-app notifications. They stop automatically if you withdraw consent.</p>
                 {!rem ? <LoadingState /> : (
@@ -364,7 +364,7 @@ function Settings({ data, reload }) {
                 )}
             </Card>
 
-            <Card className="p-6 bg-card/50 backdrop-blur border-border">
+            <Card className="p-6 bg-card border-border">
                 <h3 className="font-semibold text-foreground mb-1 flex items-center gap-2"><ShieldCheck className="w-5 h-5 text-primary" /> Consent preferences</h3>
                 <p className="text-xs text-muted-foreground mb-4">Case reference {consent.caseRef} · consent version {consent.consentVersion} · {active ? 'active' : 'withdrawn'}</p>
                 {active ? (
@@ -393,7 +393,7 @@ function Settings({ data, reload }) {
             </Card>
 
             {active ? (
-                <Card className="p-6 bg-card/50 backdrop-blur border-destructive/30 lg:col-span-2">
+                <Card className="p-6 bg-card border-destructive/30 lg:col-span-2">
                     <h3 className="font-semibold text-foreground mb-1">Withdraw consent</h3>
                     <p className="text-sm text-muted-foreground mb-4">Monitoring, AI analysis of future check-ins and reminders stop immediately. Choose what happens to the records you already shared:</p>
                     <div className="grid sm:grid-cols-2 gap-3 mb-4">
@@ -415,7 +415,7 @@ function Settings({ data, reload }) {
                     </Button>
                 </Card>
             ) : !consent.dataDeletedAt && (
-                <Card className="p-6 bg-card/50 backdrop-blur border-destructive/30 lg:col-span-2">
+                <Card className="p-6 bg-card border-destructive/30 lg:col-span-2">
                     <h3 className="font-semibold text-foreground mb-1">Delete my victim-support data</h3>
                     <p className="text-sm text-muted-foreground mb-4">Permanently delete your retained check-ins, results, alerts, support plans and counselor notes. Type <strong>DELETE</strong> to confirm.</p>
                     <div className="flex flex-col sm:flex-row gap-3 max-w-md">
@@ -455,7 +455,7 @@ export default function VictimDashboard() {
             {state.error && <Notice type="error" className="mb-4">{state.error} <button className="underline ml-1" onClick={load}>Retry</button></Notice>}
             {!data && state.loading && <LoadingState label="Loading your dashboard..." />}
             {data && !data.consent && (
-                <Card className="bg-card/50 backdrop-blur border-border">
+                <Card className="bg-card border-border">
                     <EmptyState icon={ShieldCheck} title="You have not joined Confidential Victim Support" action={<Button asChild><Link to="/victim-support/consent">Read consent information</Link></Button>}>
                         Monitoring only starts after you read how your information is used and agree.
                     </EmptyState>

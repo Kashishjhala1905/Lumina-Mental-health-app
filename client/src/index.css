@@ -233,55 +233,7 @@ html.theme-transition *::after {
   100% { background-position: 0% 0; opacity: 0; }
 }
 
-/* ================= INTRO SPLASH (components/shell/IntroSplash.jsx) ================= */
-.splash-root {
-  background: var(--gradient-warm);
-  animation: splash-bg-in 0.5s ease-out both;
-}
-.splash-root[data-leaving="true"] {
-  opacity: 0;
-  transform: scale(1.015);
-  transition: opacity 0.55s ease, transform 0.55s ease;
-}
-.splash-logo { animation: splash-logo-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
-.splash-name { animation: splash-name-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both; }
-.splash-word {
-  display: inline-block;
-  animation: splash-word-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(0.55s + var(--i) * 0.1s);
-}
-/* Soft light band that sweeps across the whole composition once, inside the 2s intro (1.1s → 1.9s) */
-.splash-shine {
-  position: absolute;
-  inset: -20% -40%;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0) 40%, rgba(255, 255, 255, 0.75) 50%,
-      rgba(255, 255, 255, 0) 60%, transparent 65%);
-  mix-blend-mode: soft-light;
-  transform: translateX(-70%);
-  animation: splash-shine 0.8s ease-in-out 1.1s both;
-}
-.splash-shine.splash-shine--glint {
-  mix-blend-mode: normal;
-  opacity: 0.35;
-}
-@keyframes splash-bg-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes splash-logo-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.92); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes splash-name-in {
-  from { opacity: 0; transform: translateY(12px); letter-spacing: 0.12em; }
-  to { opacity: 1; transform: none; letter-spacing: -0.01em; }
-}
-@keyframes splash-word-in {
-  from { opacity: 0; transform: translateY(8px); filter: blur(3px); }
-  to { opacity: 1; transform: none; filter: blur(0); }
-}
-@keyframes splash-shine {
-  from { transform: translateX(-70%); }
-  to { transform: translateX(70%); }
-}
+/* The intro splash is styled inline in index.html so it paints before this stylesheet and the app load. */
 
 /* Quote cross-fade on the homepage hero */
 .quote-fade-enter { animation: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
@@ -353,7 +305,7 @@ html.theme-transition *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  .hero-shine::after, .splash-shine { display: none; }
+  .hero-shine::after { display: none; }
   .reveal { opacity: 1; transform: none; }
   .lumina-auth-banner { transform: none; }
 }

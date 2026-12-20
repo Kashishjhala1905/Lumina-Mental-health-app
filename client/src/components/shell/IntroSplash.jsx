@@ -2,16 +2,20 @@ import { useEffect, useRef, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import BrandLogo from "@/components/BrandLogo"
 import { useAuth } from "@/context/AuthContext"
-import { homeFor } from "@/lib/roles"
 
 const TAGLINE = "Prioritize your mental health".split(" ")
-// Timeline (see .splash-* in index.css): logo 0.25s → name 0.85s → words from 1.45s → shine 2.35–4.35s
-const FULL_MS = 4400
-const REDUCED_MS = 900
+// The intro stays fully visible for exactly this long (timeline in .splash-* in index.css fits inside it:
+// logo 0.1s → name 0.35s → words from 0.55s → shine 1.1–1.9s)
+const INTRO_MS = 2000
 const EXIT_MS = 550
-// Sign-in flow pages keep the visitor where they are after the intro (a password-reset email link
-// carries its token in the URL; the sign-in pages already send signed-in people onward themselves).
-const STAY_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"]
+// If the router has not reached the destination this long after navigating, fade out anyway so the
+// overlay can never stay up (the page underneath is then whatever the router settled on).
+const ROUTE_SETTLE_MS = 1500
+// Where every full page load ends up after the intro
+const HOME_PATH = "/"
+// Sign-in flow pages. A signed-out visitor who loaded one of these stays on it after the intro;
+// a signed-in visitor is taken home instead (Login would otherwise follow a stale `from`, e.g. /profile).
+const AUTH_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"]
 
 // Module state lives exactly as long as the loaded document: every full page load (first visit,
 // F5, Ctrl+R, browser refresh) starts with `false` and plays the intro once; client-side route changes
@@ -19,26 +23,44 @@ const STAY_PATHS = ["/login", "/register", "/forgot-password", "/reset-password"
 let introPlayed = false
 
 /**
+ * Where to go once the intro is over. Decided from the path the page was LOADED with (not the
+ * current one), so redirects that happen underneath the overlay while the session is being checked
+ * (ProtectedRoute → /login, Login → its stored `from` such as /profile) can never change the result.
+ * Returns null to stay where the visitor is.
+ */
+function introDestination(startPath, user) {
+    // A password-reset email link carries its token in the URL: never take the visitor away from it
+    if (startPath === "/reset-password") return null
+    if (AUTH_PATHS.includes(startPath)) return user ? HOME_PATH : null
+    return HOME_PATH
+}
+
+/**
  * Lumina brand intro, shown on every full page load. It is an opaque overlay above the app, so
- * nothing underneath is visible while it plays. When it finishes (or is skipped with Escape/click)
- * it waits for the existing session check, then sends the visitor to the right place exactly once:
- * signed-in → their own dashboard, signed-out → the public home page (protected pages still go
- * through ProtectedRoute → /login). Sign-in flow pages are left as they are. No Continue button.
- * Reduced motion → a brief static frame.
+ * nothing underneath is visible while it plays. After exactly 2 seconds (or when skipped with
+ * Escape/click) it waits for the session check to settle, decides the destination once (the Home
+ * page; sign-in pages are kept for signed-out visitors), navigates there once, and fades out only
+ * after the router has arrived, so the Home page is what is revealed. Protected pages keep their
+ * own ProtectedRoute check. No Continue button. Reduced motion → a static frame for the same 2s.
  */
 export default function IntroSplash() {
     const [phase, setPhase] = useState(() => (introPlayed ? "done" : "show"))
     const { user, loading } = useAuth()
     const navigate = useNavigate()
     const location = useLocation()
-    const redirected = useRef(false)
+    // The route the document was loaded with (refs survive StrictMode's simulated remount)
+    const startPath = useRef(location.pathname)
+    // undefined = not decided yet, null = stay, string = path to go to
+    const destination = useRef(undefined)
+    const navigated = useRef(false)
 
     useEffect(() => { introPlayed = true }, [])
 
+    // Exactly INTRO_MS on screen. StrictMode's mount → cleanup → mount clears the first timer, so only
+    // one is ever pending.
     useEffect(() => {
         if (phase !== "show") return undefined
-        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-        const finish = window.setTimeout(() => setPhase("finishing"), reduced ? REDUCED_MS : FULL_MS)
+        const finish = window.setTimeout(() => setPhase("finishing"), INTRO_MS)
         const onKey = (e) => { if (e.key === "Escape") setPhase("finishing") }
         document.addEventListener("keydown", onKey)
         return () => {
@@ -54,17 +76,23 @@ export default function IntroSplash() {
         return () => { document.documentElement.style.overflow = "" }
     }, [phase])
 
-    // Animation over: once the session check has settled, route once, then fade out over the destination
+    // Intro over: wait for the session check, decide once, navigate once, then fade out over the destination
     useEffect(() => {
-        if (phase !== "finishing" || loading) return
-        if (!redirected.current) {
-            redirected.current = true
-            const dest = homeFor(user)
-            if (!STAY_PATHS.includes(location.pathname) && location.pathname !== dest) {
-                navigate(dest, { replace: true })
-            }
+        if (phase !== "finishing" || loading) return undefined
+        if (destination.current === undefined) destination.current = introDestination(startPath.current, user)
+        const dest = destination.current
+        if (!dest || location.pathname === dest) {
+            setPhase("leaving")
+            return undefined
         }
-        setPhase("leaving")
+        if (!navigated.current) {
+            navigated.current = true
+            // replace: the refreshed URL is swapped, not stacked, and stale history state (e.g. a
+            // login `from`) is dropped, so Back cannot bounce through a redirect loop
+            navigate(dest, { replace: true })
+        }
+        const fallback = window.setTimeout(() => setPhase("leaving"), ROUTE_SETTLE_MS)
+        return () => window.clearTimeout(fallback)
     }, [phase, loading, user, location.pathname, navigate])
 
     useEffect(() => {
@@ -102,7 +130,7 @@ export default function IntroSplash() {
                         </span>
                     ))}
                 </p>
-                {/* One soft shine across the whole composition (~2s) */}
+                {/* One soft shine across the whole composition, finishing inside the 2s intro */}
                 <span className="splash-shine" />
                 <span className="splash-shine splash-shine--glint" />
             </div>
